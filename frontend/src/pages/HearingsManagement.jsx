@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Calendar as CalendarIcon,
@@ -11,20 +11,41 @@ import {
   ChevronRight,
   Inbox,
   Trash2,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
-import { getHearings, deleteHearing } from '../services/dataStorage';
+import { fetchHearings, deleteHearing } from '../services/dataStorage';
 import { StatusBadge } from '../components/StatusBadge';
 
 export function HearingsManagement() {
   const navigate = useNavigate();
 
-  // Load from persistent localStorage
-  const [hearings, setHearings] = useState(() => getHearings());
+  const [hearings, setHearings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [sortOrder, setSortOrder] = useState('asc'); // 'asc' = earliest first, 'desc' = latest first
   const [activeDateFilter, setActiveDateFilter] = useState('All');
+
+  const loadHearings = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const res = await fetchHearings();
+      setHearings(res.items || []);
+    } catch (err) {
+      console.error('Failed to load hearings:', err);
+      setError(err.message || 'Failed to load court hearings.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadHearings();
+  }, [loadHearings]);
 
   // Distinct dates for the calendar overview strip
   const dateOverviewList = useMemo(() => {
@@ -67,11 +88,15 @@ export function HearingsManagement() {
     setSortOrder('asc');
   };
 
-  const handleDelete = (id, caseTitle, date, e) => {
+  const handleDelete = async (id, caseTitle, date, e) => {
     e.stopPropagation();
     if (confirm(`Are you sure you want to delete hearing listing for:\n"${caseTitle}" on ${date}?`)) {
-      deleteHearing(id);
-      setHearings(getHearings());
+      try {
+        await deleteHearing(id);
+        await loadHearings();
+      } catch (err) {
+        alert(err.message || 'Failed to delete hearing.');
+      }
     }
   };
 
@@ -97,7 +122,19 @@ export function HearingsManagement() {
         </Link>
       </div>
 
-      {hearings.length === 0 ? (
+      {error && (
+        <div className="p-3.5 rounded-[6px] bg-[#713F42]/10 border border-[#713F42]/30 text-[#713F42] flex items-center space-x-2 text-xs">
+          <AlertCircle className="w-4 h-4 text-[#713F42] shrink-0" />
+          <p className="font-medium">{error}</p>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-3 max-w-lg mx-auto my-8 shadow-2xs">
+          <Loader2 className="w-7 h-7 mx-auto animate-spin text-[#A48658]" />
+          <p className="text-xs text-[#747A62]">Loading hearings and court cause lists...</p>
+        </div>
+      ) : hearings.length === 0 ? (
         <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-4 max-w-lg mx-auto my-8 shadow-2xs">
           <div className="w-14 h-14 mx-auto rounded-[8px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#252A29]">
             <Inbox className="w-7 h-7 text-[#747A62]" />

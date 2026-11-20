@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   User,
   Cpu,
@@ -6,26 +6,31 @@ import {
   CheckCircle2,
   Lock,
   LogOut,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { authApi } from '../services/apiClient';
 import { getUserProfile, saveUserProfile } from '../services/dataStorage';
 
 export function Settings() {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   // Load persistent user profile
   const [profile, setProfile] = useState(() => getUserProfile());
 
   // Profile preferences
-  const [name, setName] = useState(profile.name || 'Adv. Rajesh Sharma');
-  const [email, setEmail] = useState(profile.email || 'sharma.legal@delhibar.in');
+  const [name, setName] = useState(user?.name || profile.name || 'Adv. Rajesh Sharma');
+  const [email, setEmail] = useState(user?.email || profile.email || 'sharma.legal@delhibar.in');
   const [phone, setPhone] = useState(profile.phone || '+91 98102 34567');
   const [barNumber, setBarNumber] = useState(profile.barNumber || 'D/1482/2012');
   const [barAssociation, setBarAssociation] = useState(profile.barAssociation || 'Tis Hazari District Court Bar Association');
   const [primaryPractice, setPrimaryPractice] = useState(profile.primaryPractice || 'Civil & Criminal Litigation');
 
   // AI & research preferences
-  const [aiModel, setAiModel] = useState('gemini-2.5-flash');
+  const [aiModel, setAiModel] = useState('groq-llama-3.3-70b');
   const [detailLevel, setDetailLevel] = useState('standard');
   const [autoExtractCitations, setAutoExtractCitations] = useState(true);
   const [emailHearingReminders, setEmailHearingReminders] = useState(true);
@@ -33,9 +38,19 @@ export function Settings() {
   // Security password fields
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   // Status feedback
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      if (user.name) setName(user.name);
+      if (user.email) setEmail(user.email);
+    }
+  }, [user]);
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
@@ -54,20 +69,42 @@ export function Settings() {
     setTimeout(() => setSavedSuccess(false), 3000);
   };
 
-  const handlePasswordUpdate = (e) => {
+  const handlePasswordUpdate = async (e) => {
     e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess(false);
+
     if (!currentPassword || !newPassword) {
-      alert('Please fill in both current and new password fields.');
+      setPasswordError('Please fill in both current and new password fields.');
       return;
     }
-    alert('Security credentials updated successfully.');
-    setCurrentPassword('');
-    setNewPassword('');
+
+    if (newPassword.length < 6) {
+      setPasswordError('New password must be at least 6 characters long.');
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      await authApi.changePassword({ currentPassword, newPassword });
+      setPasswordSuccess(true);
+      setCurrentPassword('');
+      setNewPassword('');
+      setTimeout(() => setPasswordSuccess(false), 4000);
+    } catch (err) {
+      setPasswordError(err.message || 'Failed to update security credentials.');
+    } finally {
+      setIsUpdatingPassword(false);
+    }
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     if (confirm('Are you sure you want to sign out of JUSTIQ?')) {
-      localStorage.removeItem('justiq_auth_user');
+      try {
+        await logout();
+      } catch (err) {
+        console.error('Logout error:', err);
+      }
       navigate('/login');
     }
   };
@@ -260,6 +297,20 @@ export function Settings() {
           </h3>
         </div>
 
+        {passwordSuccess && (
+          <div className="p-3.5 rounded-[6px] bg-[#747A62]/10 border border-[#747A62]/35 text-[#252A29] text-xs flex items-center space-x-2.5 shadow-2xs">
+            <CheckCircle2 className="w-4 h-4 text-[#747A62] shrink-0" />
+            <span className="font-medium">Password updated successfully.</span>
+          </div>
+        )}
+
+        {passwordError && (
+          <div className="p-3.5 rounded-[6px] bg-[#713F42]/10 border border-[#713F42]/30 text-[#713F42] flex items-center space-x-2 text-xs">
+            <AlertCircle className="w-4 h-4 text-[#713F42] shrink-0" />
+            <p className="font-medium">{passwordError}</p>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <label className="block text-[#252A29] font-medium mb-1">Current Password</label>
@@ -287,9 +338,17 @@ export function Settings() {
         <div className="flex justify-end pt-3 border-t border-[#DEDAD0]">
           <button
             type="submit"
-            className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] border border-[#DEDAD0] bg-[#F4F2EC] text-[#252A29] hover:bg-[#FFFFFF] hover:border-[#A48658] transition-colors"
+            disabled={isUpdatingPassword}
+            className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] border border-[#DEDAD0] bg-[#F4F2EC] text-[#252A29] hover:bg-[#FFFFFF] hover:border-[#A48658] transition-colors disabled:opacity-50"
           >
-            Update Password
+            {isUpdatingPassword ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-[#A48658]" />
+                Updating...
+              </>
+            ) : (
+              'Update Password'
+            )}
           </button>
         </div>
       </form>

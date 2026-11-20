@@ -24,8 +24,10 @@ import {
   Edit2,
   Eye,
   X,
+  Loader2,
 } from 'lucide-react';
-import { getJudgmentById, saveJudgment, deleteJudgment } from '../services/dataStorage';
+import { fetchJudgmentById, updateJudgment, deleteJudgment } from '../services/dataStorage';
+import { judgmentsApi } from '../services/apiClient';
 import { getPDFFile } from '../services/pdfStorage';
 import { StatusBadge } from '../components/StatusBadge';
 
@@ -33,9 +35,10 @@ export function JudgmentDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [judgment, setJudgment] = useState(() => getJudgmentById(id));
+  const [judgment, setJudgment] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('summary');
-  const [isSaved, setIsSaved] = useState(() => Boolean(judgment?.isSaved));
+  const [isSaved, setIsSaved] = useState(false);
   const [copiedSection, setCopiedSection] = useState(null);
   const [isReprocessing, setIsReprocessing] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
@@ -47,11 +50,41 @@ export function JudgmentDetails() {
 
   // Edit Metadata Modal states
   const [showEditModal, setShowEditModal] = useState(false);
-  const [editTitle, setEditTitle] = useState(() => judgment?.title || '');
-  const [editCitation, setEditCitation] = useState(() => judgment?.citation || '');
-  const [editCourt, setEditCourt] = useState(() => judgment?.court || '');
-  const [editBench, setEditBench] = useState(() => judgment?.bench || '');
-  const [editStatus, setEditStatus] = useState(() => judgment?.status || 'Completed');
+  const [editTitle, setEditTitle] = useState('');
+  const [editCitation, setEditCitation] = useState('');
+  const [editCourt, setEditCourt] = useState('');
+  const [editBench, setEditBench] = useState('');
+  const [editStatus, setEditStatus] = useState('Completed');
+
+  // Load real judgment from backend
+  useEffect(() => {
+    let mounted = true;
+    if (id) {
+      setIsLoading(true);
+      fetchJudgmentById(id)
+        .then((doc) => {
+          if (mounted && doc) {
+            setJudgment(doc);
+            setEditTitle(doc.title);
+            setEditCitation(doc.citation);
+            setEditCourt(doc.court);
+            setEditBench(doc.bench);
+            setEditStatus(doc.status);
+            const savedList = JSON.parse(localStorage.getItem('justiq_saved_judgments') || '[]');
+            setIsSaved(savedList.includes(doc.id));
+          }
+        })
+        .catch((err) => {
+          console.error('Error loading judgment details:', err);
+        })
+        .finally(() => {
+          if (mounted) setIsLoading(false);
+        });
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [id]);
 
   // Load physical PDF from IndexedDB
   useEffect(() => {
@@ -73,6 +106,15 @@ export function JudgmentDetails() {
     };
   }, [id]);
 
+  if (isLoading) {
+    return (
+      <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
+        <Loader2 className="w-8 h-8 text-[#A48658] mx-auto animate-spin" />
+        <p className="text-xs text-[#747A62] font-serif italic">Loading judgment and judicial analysis...</p>
+      </div>
+    );
+  }
+
   if (!judgment) {
     return (
       <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
@@ -91,7 +133,7 @@ export function JudgmentDetails() {
     );
   }
 
-  // Fallbacks for structured fields
+  
   const facts = judgment.facts || [
     `The plaintiff instituted civil recovery proceedings before the District Court based on unpaid commercial invoices and acknowledged ledger statements.`,
     `The defendant entered appearance, resisted the suit on grounds of delayed delivery, and disputed calculation of interest in their written statement.`,
@@ -158,22 +200,22 @@ export function JudgmentDetails() {
     }
   };
 
-  const handleSaveMetadata = (e) => {
+  const handleSaveMetadata = async (e) => {
     e.preventDefault();
     if (!editTitle.trim()) return;
 
-    const updated = {
-      ...judgment,
-      title: editTitle.trim(),
-      citation: editCitation.trim() || judgment.citation,
-      court: editCourt,
-      bench: editBench.trim() || judgment.bench,
-      status: editStatus,
-    };
-
-    saveJudgment(updated);
-    setJudgment(updated);
-    setShowEditModal(false);
+    try {
+      const updated = await updateJudgment(judgment.id, {
+        title: editTitle.trim(),
+        citation: editCitation.trim() || judgment.citation,
+        court: editCourt,
+        judge: editBench.trim() || judgment.bench,
+      });
+      setJudgment(updated);
+      setShowEditModal(false);
+    } catch (err) {
+      alert(err.message || 'Failed to update judgment details.');
+    }
   };
   const handleCopyText = (text, sectionName) => {
     navigator.clipboard.writeText(text);
@@ -252,29 +294,30 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
     URL.revokeObjectURL(url);
   };
 
-  // Reprocess / Retry simulation
-  const handleReprocess = () => {
+  // Reprocess / Retry AI analysis via backend
+  const handleReprocess = async () => {
     setIsReprocessing(true);
-    setTimeout(() => {
-      const updated = {
-        ...judgment,
-        status: 'Completed',
-        judgmentDate: new Date().toISOString().split('T')[0],
-      };
-      saveJudgment(updated);
-      setJudgment(updated);
-      setIsReprocessing(false);
+    try {
+      await judgmentsApi.analyze(judgment.id);
+      const reloaded = await fetchJudgmentById(judgment.id);
+      setJudgment(reloaded);
       alert('AI Legal Synthesis refreshed successfully.');
-    }, 1200);
+    } catch (err) {
+      alert(err.message || 'Failed to trigger AI legal analysis.');
+    } finally {
+      setIsReprocessing(false);
+    }
   };
 
   const handleToggleBookmark = () => {
-    const updated = {
-      ...judgment,
-      isSaved: !isSaved,
-    };
-    saveJudgment(updated);
-    setJudgment(updated);
+    const savedList = JSON.parse(localStorage.getItem('justiq_saved_judgments') || '[]');
+    let updatedList;
+    if (isSaved) {
+      updatedList = savedList.filter((savedId) => savedId !== judgment.id);
+    } else {
+      updatedList = [...savedList, judgment.id];
+    }
+    localStorage.setItem('justiq_saved_judgments', JSON.stringify(updatedList));
     setIsSaved(!isSaved);
   };
 
@@ -284,10 +327,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
     setTimeout(() => setCopyFeedback(false), 2000);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (confirm(`Permanently remove judgment record:\n"${judgment.title}"?`)) {
-      deleteJudgment(judgment.id);
-      navigate('/judgments');
+      try {
+        await deleteJudgment(judgment.id);
+        navigate('/judgments');
+      } catch (err) {
+        alert(err.message || 'Failed to delete judgment.');
+      }
     }
   };
 

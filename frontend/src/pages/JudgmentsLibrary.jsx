@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Upload,
@@ -10,16 +10,17 @@ import {
   Inbox,
   Trash2,
   Bookmark,
+  Loader2,
 } from 'lucide-react';
-import { getJudgments, deleteJudgment } from '../services/dataStorage';
+import { fetchJudgments, deleteJudgment } from '../services/dataStorage';
 import { StatusBadge } from '../components/StatusBadge';
 
 export function JudgmentsLibrary() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // Load judgments from localStorage
-  const [judgments, setJudgments] = useState(() => getJudgments());
+  const [judgments, setJudgments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const queryParam = searchParams.get('search') || '';
   const [searchQuery, setSearchQuery] = useState(() => queryParam);
@@ -28,39 +29,42 @@ export function JudgmentsLibrary() {
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState('desc'); // 'desc' = newest first, 'asc' = oldest first
 
+  // Load judgments from backend
+  const loadJudgments = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetchJudgments({
+        search: searchQuery || undefined,
+        court: selectedCourt !== 'All' ? selectedCourt : undefined,
+        aiAnalysisStatus: selectedStatus !== 'All' ? selectedStatus : undefined,
+        order: sortOrder,
+      });
+      setJudgments(res.items || []);
+    } catch (err) {
+      console.error('Error fetching judgments:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [searchQuery, selectedCourt, selectedStatus, sortOrder]);
+
+  useEffect(() => {
+    loadJudgments();
+  }, [loadJudgments]);
+
   // Unique court list for filter dropdown
   const courtsList = useMemo(() => {
     const list = Array.from(new Set(judgments.map((j) => j.court).filter(Boolean)));
     return ['All', ...list];
   }, [judgments]);
 
-  // Filter and sort judgments
+  // Client-side quick filter for bookmarks
   const filteredJudgments = useMemo(() => {
-    return judgments
-      .filter((item) => {
-        const query = searchQuery.toLowerCase().trim();
-        const matchesQuery =
-          !query ||
-          (item.title && item.title.toLowerCase().includes(query)) ||
-          (item.citation && item.citation.toLowerCase().includes(query)) ||
-          (item.court && item.court.toLowerCase().includes(query));
-
-        const matchesCourt =
-          selectedCourt === 'All' || item.court === selectedCourt;
-
-        const matchesStatus =
-          selectedStatus === 'All' || item.status === selectedStatus;
-
-        const matchesBookmarked = !bookmarkedOnly || Boolean(item.isSaved);
-
-        return matchesQuery && matchesCourt && matchesStatus && matchesBookmarked;
-      })
-      .sort((a, b) => {
-        const dateA = new Date(a.judgmentDate || 0).getTime();
-        const dateB = new Date(b.judgmentDate || 0).getTime();
-        return sortOrder === 'asc' ? dateA - dateB : dateB - dateA;
-      });
-  }, [judgments, searchQuery, selectedCourt, selectedStatus, bookmarkedOnly, sortOrder]);
+    return judgments.filter((item) => {
+      const savedList = JSON.parse(localStorage.getItem('justiq_saved_judgments') || '[]');
+      const isSaved = savedList.includes(item.id);
+      return !bookmarkedOnly || isSaved;
+    });
+  }, [judgments, bookmarkedOnly]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -70,11 +74,15 @@ export function JudgmentsLibrary() {
     setSortOrder('desc');
   };
 
-  const handleDelete = (id, title, e) => {
+  const handleDelete = async (id, title, e) => {
     e.stopPropagation();
     if (confirm(`Are you sure you want to delete judgment record:\n"${title}"?\n\nThis will remove it from all case references.`)) {
-      deleteJudgment(id);
-      setJudgments(getJudgments());
+      try {
+        await deleteJudgment(id);
+        await loadJudgments();
+      } catch (err) {
+        alert(err.message || 'Failed to delete judgment');
+      }
     }
   };
 
@@ -212,7 +220,12 @@ export function JudgmentsLibrary() {
 
           {/* Judgments Table */}
           <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] shadow-2xs overflow-hidden">
-            {filteredJudgments.length === 0 ? (
+            {isLoading ? (
+              <div className="p-12 text-center space-y-3">
+                <Loader2 className="w-8 h-8 text-[#A48658] mx-auto animate-spin" />
+                <p className="text-xs text-[#747A62] font-serif italic">Loading judgments from judicial repository...</p>
+              </div>
+            ) : filteredJudgments.length === 0 ? (
               <div className="p-10 text-center space-y-3">
                 <FileText className="w-8 h-8 text-[#747A62] mx-auto opacity-75" />
                 <h3 className="text-sm font-semibold text-[#252A29]">No judgments match your filter criteria</h3>

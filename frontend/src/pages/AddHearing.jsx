@@ -1,16 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { getCases, saveHearing } from '../services/dataStorage';
+import { fetchCases, createHearing } from '../services/dataStorage';
 
 export function AddHearing() {
   const navigate = useNavigate();
-  const availableCases = getCases();
+  const [availableCases, setAvailableCases] = useState([]);
 
   // Form states
-  const [selectedCaseId, setSelectedCaseId] = useState(
-    availableCases[0]?.id || ''
-  );
+  const [selectedCaseId, setSelectedCaseId] = useState('');
   const [hearingDate, setHearingDate] = useState(
     () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
   );
@@ -26,7 +24,23 @@ export function AddHearing() {
   const [success, setSuccess] = useState(false);
   const [newHearingId, setNewHearingId] = useState(null);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    async function loadCases() {
+      try {
+        const res = await fetchCases();
+        const items = res.items || [];
+        setAvailableCases(items);
+        if (items.length > 0) {
+          setSelectedCaseId(items[0].id);
+        }
+      } catch (err) {
+        console.error('Failed to load cases:', err);
+      }
+    }
+    loadCases();
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -45,37 +59,27 @@ export function AddHearing() {
       return;
     }
 
-    const linkedCase = availableCases.find((c) => c.id === selectedCaseId);
-    if (!linkedCase) {
-      setError('Selected case record could not be found.');
-      return;
-    }
-
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const createdId = `hr-${Date.now().toString().slice(-4)}`;
-
-      const newHearingRecord = {
-        id: createdId,
-        caseId: linkedCase.id,
-        caseTitle: linkedCase.title,
-        caseNumber: linkedCase.caseNumber,
-        court: linkedCase.court,
+    try {
+      const created = await createHearing({
+        caseId: selectedCaseId,
         date: hearingDate,
         time: hearingTime.trim() || '10:30 AM',
         courtRoom: courtRoom.trim() || 'Court Hall',
         purpose: purpose.trim(),
         status,
         notes: notes.trim() || 'Scheduled through hearing management.',
-      };
+      });
 
-      saveHearing(newHearingRecord);
-
-      setIsSubmitting(false);
       setSuccess(true);
-      setNewHearingId(createdId);
-    }, 600);
+      setNewHearingId(created.id);
+    } catch (err) {
+      console.error('Failed to create hearing:', err);
+      setError(err.message || 'Failed to schedule hearing.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

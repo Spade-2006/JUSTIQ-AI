@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Scale, Lock, Mail, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
 
-  const [email, setEmail] = useState('sharma.legal@delhibar.in');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState(location.state?.email || 'sharma.legal@delhibar.in');
+  const [password, setPassword] = useState(location.state?.email ? '' : 'DistrictChamber123!');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(location.state?.message || '');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -22,21 +25,15 @@ export function Login() {
 
     setIsLoading(true);
 
-    // Mock authentication
-    setTimeout(() => {
+    try {
+      await login(email.trim(), password);
+      const destination = location.state?.from?.pathname || '/';
+      navigate(destination, { replace: true });
+    } catch (err) {
+      setError(err.message || 'Authentication failed. Please verify credentials.');
+    } finally {
       setIsLoading(false);
-      // Store mock user session in localStorage
-      localStorage.setItem(
-        'justiq_auth_user',
-        JSON.stringify({
-          name: 'Adv. Rajesh Sharma',
-          email: email.trim(),
-          barCouncilNumber: 'D/1482/2012',
-          role: 'Advocate',
-        })
-      );
-      navigate('/');
-    }, 600);
+    }
   };
 
   return (

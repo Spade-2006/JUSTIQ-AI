@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,12 +16,14 @@ import {
   Scale,
   Edit2,
   Check,
+  Loader2,
 } from 'lucide-react';
 import {
-  getCaseById,
-  saveCase,
+  fetchCaseById,
+  updateCase,
   deleteCase,
-  getJudgments,
+  fetchJudgments,
+  createHearing,
 } from '../services/dataStorage';
 import { StatusBadge } from '../components/StatusBadge';
 
@@ -29,9 +31,10 @@ export function CaseDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Load persistent case record
-  const [caseRecord, setCaseRecord] = useState(() => getCaseById(id));
-  const availableJudgments = getJudgments();
+  const [caseRecord, setCaseRecord] = useState(null);
+  const [availableJudgments, setAvailableJudgments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   // Modal / Interaction states for adding judgment & hearing
   const [showAddHearingModal, setShowAddHearingModal] = useState(false);
@@ -51,25 +54,69 @@ export function CaseDetails() {
   const [selectedJudgmentId, setSelectedJudgmentId] = useState('');
 
   // Case saved bookmark state
-  const [isSaved, setIsSaved] = useState(() => Boolean(caseRecord?.isSaved));
+  const [isSaved, setIsSaved] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
 
   // Edit Case Details Modal state
   const [showEditCaseModal, setShowEditCaseModal] = useState(false);
-  const [editTitle, setEditTitle] = useState(() => caseRecord?.title || '');
-  const [editCourt, setEditCourt] = useState(() => caseRecord?.court || '');
-  const [editPetitioner, setEditPetitioner] = useState(() => caseRecord?.petitioner || '');
-  const [editRespondent, setEditRespondent] = useState(() => caseRecord?.respondent || '');
-  const [editStatus, setEditStatus] = useState(() => caseRecord?.status || 'Active');
-  const [editDescription, setEditDescription] = useState(() => caseRecord?.description || '');
+  const [editTitle, setEditTitle] = useState('');
+  const [editCourt, setEditCourt] = useState('');
+  const [editPetitioner, setEditPetitioner] = useState('');
+  const [editRespondent, setEditRespondent] = useState('');
+  const [editStatus, setEditStatus] = useState('Active');
+  const [editDescription, setEditDescription] = useState('');
 
-  if (!caseRecord) {
+  const loadCaseData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const [caseData, judgmentsRes] = await Promise.all([
+        fetchCaseById(id),
+        fetchJudgments().catch(() => ({ items: [] })),
+      ]);
+      setCaseRecord(caseData);
+      setAvailableJudgments(judgmentsRes.items || []);
+      if (caseData) {
+        setEditTitle(caseData.title || '');
+        setEditCourt(caseData.court || '');
+        setEditPetitioner(caseData.petitioner || '');
+        setEditRespondent(caseData.respondent || '');
+        setEditStatus(caseData.status || 'Active');
+        setEditDescription(caseData.description || '');
+      }
+    } catch (err) {
+      console.error('Failed to load case docket:', err);
+      setError(err.message || 'Failed to load case docket.');
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (id) {
+      loadCaseData();
+    }
+  }, [id, loadCaseData]);
+
+  if (loading) {
+    return (
+      <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
+        <Loader2 className="w-8 h-8 mx-auto text-[#A48658] animate-spin" />
+        <h2 className="text-base font-semibold text-[#252A29]">Loading Case Docket...</h2>
+        <p className="text-xs text-[#747A62]">
+          Retrieving court matters, cause list listings, and associated precedents.
+        </p>
+      </div>
+    );
+  }
+
+  if (!caseRecord || error) {
     return (
       <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
         <AlertCircle className="w-8 h-8 mx-auto text-[#713F42]" />
         <h2 className="text-base font-semibold text-[#252A29]">Case Record Not Found</h2>
         <p className="text-xs text-[#747A62]">
-          The requested case file does not exist or has been deleted from your workspace.
+          {error || 'The requested case file does not exist or has been deleted from your workspace.'}
         </p>
         <Link
           to="/cases"
@@ -82,13 +129,7 @@ export function CaseDetails() {
   }
 
   const handleToggleBookmark = () => {
-    const updated = {
-      ...caseRecord,
-      isSaved: !isSaved,
-    };
-    saveCase(updated);
-    setCaseRecord(updated);
-    setIsSaved(!isSaved);
+    setIsSaved((prev) => !prev);
   };
 
   const handleShare = () => {
@@ -97,56 +138,51 @@ export function CaseDetails() {
     setTimeout(() => setCopyFeedback(false), 2000);
   };
 
-  const handleUpdateCase = (e) => {
+  const handleUpdateCase = async (e) => {
     e.preventDefault();
     if (!editTitle.trim() || !editPetitioner.trim() || !editRespondent.trim()) return;
 
-    const updated = {
-      ...caseRecord,
-      title: editTitle.trim(),
-      court: editCourt,
-      petitioner: editPetitioner.trim(),
-      respondent: editRespondent.trim(),
-      status: editStatus,
-      description: editDescription.trim(),
-    };
-
-    saveCase(updated);
-    setCaseRecord(updated);
-    setShowEditCaseModal(false);
+    try {
+      const updated = await updateCase(caseRecord.id, {
+        title: editTitle.trim(),
+        court: editCourt,
+        petitioner: editPetitioner.trim(),
+        respondent: editRespondent.trim(),
+        status: editStatus,
+        description: editDescription.trim(),
+      });
+      setCaseRecord(updated);
+      setShowEditCaseModal(false);
+    } catch (err) {
+      alert(err.message || 'Failed to update case file.');
+    }
   };
 
-  const handleSaveHearing = (e) => {
+  const handleSaveHearing = async (e) => {
     e.preventDefault();
     if (!newHearingDate) return;
 
-    const newHearingEntry = {
-      id: `h-${Date.now().toString().slice(-4)}`,
-      date: newHearingDate,
-      time: newHearingTime,
-      courtRoom: newHearingRoom,
-      purpose: newHearingPurpose,
-      status: 'Upcoming',
-      notes: newHearingNotes.trim() || 'Next scheduled appearance.',
-    };
+    try {
+      await createHearing({
+        caseId: caseRecord.id,
+        date: newHearingDate,
+        time: newHearingTime,
+        courtRoom: newHearingRoom,
+        purpose: newHearingPurpose,
+        status: 'Upcoming',
+        notes: newHearingNotes.trim() || 'Next scheduled appearance.',
+      });
 
-    const updatedCase = {
-      ...caseRecord,
-      nextHearing: newHearingDate,
-      nextHearingTime: newHearingTime,
-      courtRoom: newHearingRoom,
-      purpose: newHearingPurpose,
-      hearings: [newHearingEntry, ...(caseRecord.hearings || [])],
-    };
-
-    saveCase(updatedCase);
-    setCaseRecord(updatedCase);
-
-    setShowAddHearingModal(false);
-    alert('New hearing scheduled and recorded in case history.');
+      const refreshed = await fetchCaseById(caseRecord.id);
+      setCaseRecord(refreshed);
+      setShowAddHearingModal(false);
+      alert('New hearing scheduled and recorded in case history.');
+    } catch (err) {
+      alert(err.message || 'Failed to schedule hearing.');
+    }
   };
 
-  const handleLinkJudgment = (e) => {
+  const handleLinkJudgment = async (e) => {
     e.preventDefault();
     if (!selectedJudgmentId) return;
 
@@ -162,30 +198,28 @@ export function CaseDetails() {
       return;
     }
 
-    const newJudgmentRef = {
-      id: foundJud.id,
-      title: foundJud.title,
-      court: foundJud.court,
-      citation: foundJud.citation,
-    };
-
-    const updatedCase = {
-      ...caseRecord,
-      associatedJudgments: [...(caseRecord.associatedJudgments || []), newJudgmentRef],
-    };
-
-    saveCase(updatedCase);
-    setCaseRecord(updatedCase);
-
-    setShowAddJudgmentModal(false);
-    setSelectedJudgmentId('');
-    alert(`Linked "${foundJud.citation}" to this case.`);
+    try {
+      const currentIds = (caseRecord.associatedJudgments || []).map((j) => j.id || j._id);
+      const updated = await updateCase(caseRecord.id, {
+        relatedJudgments: [...currentIds, selectedJudgmentId],
+      });
+      setCaseRecord(updated);
+      setShowAddJudgmentModal(false);
+      setSelectedJudgmentId('');
+      alert(`Linked "${foundJud.citation || foundJud.title}" to this case.`);
+    } catch (err) {
+      alert(err.message || 'Failed to link judgment.');
+    }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (confirm(`Are you sure you want to delete case file:\n"${caseRecord.title}"?`)) {
-      deleteCase(caseRecord.id);
-      navigate('/cases');
+      try {
+        await deleteCase(caseRecord.id);
+        navigate('/cases');
+      } catch (err) {
+        alert(err.message || 'Failed to delete case.');
+      }
     }
   };
 

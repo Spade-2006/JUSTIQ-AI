@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Scale, Lock, Mail, User, Shield, AlertCircle, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export function Register() {
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -13,7 +15,7 @@ export function Register() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -27,27 +29,21 @@ export function Register() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must contain at least 6 characters.');
+    if (password.length < 8) {
+      setError('Password must contain at least 8 characters with letters, numbers, and symbols.');
       return;
     }
 
     setIsLoading(true);
 
-    setTimeout(() => {
-      setIsLoading(false);
-      localStorage.setItem(
-        'justiq_auth_user',
-        JSON.stringify({
-          name: fullName.trim(),
-          email: email.trim(),
-          barCouncilNumber: barCouncilNumber.trim() || 'D/2024/TEMP',
-          role: 'Advocate',
-        })
-      );
-      alert('Registration successful! Welcome to JUSTIQ.');
+    try {
+      await register(fullName.trim(), email.trim(), password);
       navigate('/');
-    }, 700);
+    } catch (err) {
+      setError(err.message || 'Registration failed. Please check your information.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -69,7 +65,14 @@ export function Register() {
           {error && (
             <div className="p-3.5 rounded-[6px] bg-[#713F42]/10 border border-[#713F42]/30 text-[#713F42] text-xs flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 text-[#713F42] shrink-0" />
-              <span>{error}</span>
+              <div className="flex-1">
+                <span>{error}</span>
+                {error.includes('already exists') && (
+                  <Link to="/login" state={{ email }} className="underline font-semibold ml-1.5 text-[#252A29] hover:text-[#A48658]">
+                    Click here to Sign In &rarr;
+                  </Link>
+                )}
+              </div>
             </div>
           )}
 

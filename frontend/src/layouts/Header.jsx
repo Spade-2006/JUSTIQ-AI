@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, Search, Bell, User, LogOut, Settings as SettingsIcon, X } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
-import { getUserProfile, getHearings } from '../services/dataStorage';
+import { getUserProfile, fetchHearings } from '../services/dataStorage';
+import { useAuth } from '../context/AuthContext';
 
 export function Header({ onOpenMobileNav, pageTitle = 'Dashboard' }) {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [profile, setProfile] = useState(() => getUserProfile());
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadNotif, setUnreadNotif] = useState(true);
+  const [nextAlert, setNextAlert] = useState(null);
 
   const dropdownRef = useRef(null);
   const notifRef = useRef(null);
@@ -27,6 +30,17 @@ export function Header({ onOpenMobileNav, pageTitle = 'Dashboard' }) {
       window.removeEventListener('justiq_profile_updated', handleProfileUpdate);
       window.removeEventListener('storage', handleProfileUpdate);
     };
+  }, []);
+
+  // Fetch upcoming hearing for alert badge
+  useEffect(() => {
+    fetchHearings({ status: 'Upcoming', limit: 1 })
+      .then((res) => {
+        if (res && res.items && res.items.length > 0) {
+          setNextAlert(res.items[0]);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Click outside to close dropdowns
@@ -55,21 +69,19 @@ export function Header({ onOpenMobileNav, pageTitle = 'Dashboard' }) {
     }
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     setShowUserDropdown(false);
     if (confirm('Sign out of JUSTIQ?')) {
-      localStorage.removeItem('justiq_auth_user');
+      await logout();
       navigate('/login');
     }
   };
 
-  const shortName = profile.name
-    ? profile.name.split(' ').slice(0, 2).join(' ')
-    : 'Adv. Sharma';
-
-  // Get dynamic next hearing notice if available
-  const upcomingHearings = getHearings();
-  const nextAlert = upcomingHearings[0];
+  const displayName = user?.name || profile.name || 'Adv. Advocate';
+  const shortName = displayName
+    .split(' ')
+    .slice(0, 2)
+    .join(' ');
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-[#FFFFFF] border-b border-[#DEDAD0] flex items-center justify-between px-4 sm:px-6 shadow-2xs">

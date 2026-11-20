@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -11,21 +11,42 @@ import {
   Inbox,
   Trash2,
   Bookmark,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
-import { getCases, deleteCase } from '../services/dataStorage';
+import { fetchCases, deleteCase } from '../services/dataStorage';
 import { StatusBadge } from '../components/StatusBadge';
 
 export function CasesLibrary() {
   const navigate = useNavigate();
 
-  // Load from persistent localStorage
-  const [cases, setCases] = useState(() => getCases());
+  const [cases, setCases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [selectedCourt, setSelectedCourt] = useState('All');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState('asc');
+
+  const loadCases = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const res = await fetchCases();
+      setCases(res.items || []);
+    } catch (err) {
+      console.error('Failed to load cases:', err);
+      setError(err.message || 'Failed to load case dockets.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCases();
+  }, [loadCases]);
 
   const courtsList = useMemo(() => {
     const list = Array.from(new Set(cases.map((c) => c.court).filter(Boolean)));
@@ -72,11 +93,15 @@ export function CasesLibrary() {
     setSortOrder('asc');
   };
 
-  const handleDelete = (id, title, e) => {
+  const handleDelete = async (id, title, e) => {
     e.stopPropagation();
     if (confirm(`Are you sure you want to delete case file:\n"${title}"?\n\nThis will also remove all scheduled hearings for this matter.`)) {
-      deleteCase(id);
-      setCases(getCases());
+      try {
+        await deleteCase(id);
+        await loadCases();
+      } catch (err) {
+        alert(err.message || 'Failed to delete case.');
+      }
     }
   };
 
@@ -102,7 +127,19 @@ export function CasesLibrary() {
         </Link>
       </div>
 
-      {cases.length === 0 ? (
+      {error && (
+        <div className="p-3.5 rounded-[6px] bg-[#713F42]/10 border border-[#713F42]/30 text-[#713F42] flex items-center space-x-2 text-xs">
+          <AlertCircle className="w-4 h-4 text-[#713F42] shrink-0" />
+          <p className="font-medium">{error}</p>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-3 max-w-lg mx-auto my-8 shadow-2xs">
+          <Loader2 className="w-7 h-7 mx-auto animate-spin text-[#A48658]" />
+          <p className="text-xs text-[#747A62]">Loading case files and dockets...</p>
+        </div>
+      ) : cases.length === 0 ? (
         <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-4 max-w-lg mx-auto my-8 shadow-2xs">
           <div className="w-14 h-14 mx-auto rounded-[8px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#252A29]">
             <Inbox className="w-7 h-7 text-[#747A62]" />

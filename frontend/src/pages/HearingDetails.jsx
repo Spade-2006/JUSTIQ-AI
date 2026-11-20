@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,12 +14,13 @@ import {
   Share2,
   Trash2,
   Check,
+  Loader2,
 } from 'lucide-react';
 import {
-  getHearingById,
-  saveHearing,
+  fetchHearingById,
+  updateHearing,
   deleteHearing,
-  getCaseById,
+  fetchCaseById,
 } from '../services/dataStorage';
 import { StatusBadge } from '../components/StatusBadge';
 
@@ -27,26 +28,78 @@ export function HearingDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Load from persistent localStorage
-  const [hearingRecord, setHearingRecord] = useState(() => getHearingById(id));
+  const [hearingRecord, setHearingRecord] = useState(null);
+  const [linkedCase, setLinkedCase] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [isEditing, setIsEditing] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
 
   // Edit fields
-  const [editDate, setEditDate] = useState(() => hearingRecord?.date || '');
-  const [editTime, setEditTime] = useState(() => hearingRecord?.time || '');
-  const [editRoom, setEditRoom] = useState(() => hearingRecord?.courtRoom || '');
-  const [editPurpose, setEditPurpose] = useState(() => hearingRecord?.purpose || '');
-  const [editStatus, setEditStatus] = useState(() => hearingRecord?.status || 'Upcoming');
-  const [editNotes, setEditNotes] = useState(() => hearingRecord?.notes || '');
+  const [editDate, setEditDate] = useState('');
+  const [editTime, setEditTime] = useState('');
+  const [editRoom, setEditRoom] = useState('');
+  const [editPurpose, setEditPurpose] = useState('');
+  const [editStatus, setEditStatus] = useState('Upcoming');
+  const [editNotes, setEditNotes] = useState('');
 
-  if (!hearingRecord) {
+  const loadHearingData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const hearing = await fetchHearingById(id);
+      setHearingRecord(hearing);
+      if (hearing) {
+        setEditDate(hearing.date || '');
+        setEditTime(hearing.time || '');
+        setEditRoom(hearing.courtRoom || '');
+        setEditPurpose(hearing.purpose || '');
+        setEditStatus(hearing.status || 'Upcoming');
+        setEditNotes(hearing.notes || '');
+
+        if (hearing.caseId) {
+          try {
+            const caseData = await fetchCaseById(hearing.caseId);
+            setLinkedCase(caseData);
+          } catch (caseErr) {
+            console.warn('Could not load linked case details:', caseErr);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load hearing:', err);
+      setError(err.message || 'Failed to load hearing listing.');
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (id) {
+      loadHearingData();
+    }
+  }, [id, loadHearingData]);
+
+  if (loading) {
+    return (
+      <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
+        <Loader2 className="w-8 h-8 mx-auto text-[#A48658] animate-spin" />
+        <h2 className="text-base font-semibold text-[#252A29]">Loading Hearing Details...</h2>
+        <p className="text-xs text-[#747A62]">
+          Retrieving cause list listing and case matter particulars.
+        </p>
+      </div>
+    );
+  }
+
+  if (!hearingRecord || error) {
     return (
       <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
         <AlertCircle className="w-8 h-8 mx-auto text-[#713F42]" />
         <h2 className="text-base font-semibold text-[#252A29]">Hearing Record Not Found</h2>
         <p className="text-xs text-[#747A62]">
-          The requested hearing entry does not exist or has been deleted.
+          {error || 'The requested hearing entry does not exist or has been deleted.'}
         </p>
         <Link
           to="/hearings"
@@ -58,38 +111,45 @@ export function HearingDetails() {
     );
   }
 
-  const linkedCase = hearingRecord.caseId ? getCaseById(hearingRecord.caseId) : null;
-
-  const handleQuickStatusChange = (newStatus) => {
-    const updated = { ...hearingRecord, status: newStatus };
-    saveHearing(updated);
-    setHearingRecord(updated);
-    alert(`Hearing status updated to "${newStatus}".`);
+  const handleQuickStatusChange = async (newStatus) => {
+    try {
+      const updated = await updateHearing(hearingRecord.id, { status: newStatus });
+      setHearingRecord(updated);
+      alert(`Hearing status updated to "${newStatus}".`);
+    } catch (err) {
+      alert(err.message || 'Failed to update hearing status.');
+    }
   };
 
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault();
 
-    const updated = {
-      ...hearingRecord,
-      date: editDate,
-      time: editTime,
-      courtRoom: editRoom,
-      purpose: editPurpose,
-      status: editStatus,
-      notes: editNotes,
-    };
+    try {
+      const updated = await updateHearing(hearingRecord.id, {
+        date: editDate,
+        time: editTime,
+        courtRoom: editRoom,
+        purpose: editPurpose,
+        status: editStatus,
+        notes: editNotes,
+      });
 
-    saveHearing(updated);
-    setHearingRecord(updated);
-    setIsEditing(false);
-    alert('Hearing details updated successfully.');
+      setHearingRecord(updated);
+      setIsEditing(false);
+      alert('Hearing details updated successfully.');
+    } catch (err) {
+      alert(err.message || 'Failed to update hearing.');
+    }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (confirm(`Are you sure you want to delete hearing listing for:\n"${hearingRecord.caseTitle}" on ${hearingRecord.date}?`)) {
-      deleteHearing(hearingRecord.id);
-      navigate('/hearings');
+      try {
+        await deleteHearing(hearingRecord.id);
+        navigate('/hearings');
+      } catch (err) {
+        alert(err.message || 'Failed to delete hearing.');
+      }
     }
   };
 

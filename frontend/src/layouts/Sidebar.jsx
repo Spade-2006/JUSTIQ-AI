@@ -11,6 +11,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { getUserProfile } from '../services/dataStorage';
+import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -21,6 +22,7 @@ const navItems = [
 ];
 
 export function Sidebar({ mobileOpen, onCloseMobile }) {
+  const { user } = useAuth();
   const [profile, setProfile] = useState(() => getUserProfile());
 
   useEffect(() => {
@@ -35,9 +37,10 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
     };
   }, []);
 
+  const activeName = user?.name || profile.name || 'Adv. Advocate';
   // Compute initials
-  const initials = profile.name
-    ? profile.name
+  const initials = activeName
+    ? activeName
         .replace(/^(Adv\.|Dr\.|Mr\.|Ms\.|Mrs\.)\s*/i, '')
         .split(' ')
         .filter(Boolean)

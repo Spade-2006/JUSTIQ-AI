@@ -1,0 +1,2 @@
+# Auth API Routes (Phase 2)
+# Handles advocate registration, login, JWT issuance and token validation.

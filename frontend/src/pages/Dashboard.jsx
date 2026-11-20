@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   FileText,
@@ -12,16 +12,87 @@ import {
   Sparkles,
   Briefcase,
   HelpCircle,
+  ChevronLeft,
+  ChevronRight,
+  AlertCircle,
 } from 'lucide-react';
-import { getDashboardMetrics } from '../services/dataStorage';
+import { fetchDashboardMetrics } from '../services/dataStorage';
 import { StatusBadge } from '../components/StatusBadge';
 
 export function Dashboard() {
   const navigate = useNavigate();
-  const [metrics] = useState(() => getDashboardMetrics());
+  const [metrics, setMetrics] = useState({
+    stats: { totalJudgments: 0, activeCases: 0, upcomingHearings: 0, completedSummaries: 0 },
+    recentJudgments: [],
+    upcomingHearingsList: [],
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Compact calendar interactive state
+  const [currentMonthDate, setCurrentMonthDate] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchDashboardMetrics()
+      .then((data) => {
+        if (mounted) {
+          setMetrics(data);
+          setIsLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching dashboard stats:', err);
+        if (mounted) {
+          setError(err.message || 'Failed to load dashboard metrics.');
+          setIsLoading(false);
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const { stats, recentJudgments, upcomingHearingsList } = metrics;
-  const isWorkspaceEmpty = stats.totalJudgments === 0 && stats.activeCases === 0;
+  const isWorkspaceEmpty = !isLoading && stats.totalJudgments === 0 && stats.activeCases === 0;
+
+  // Calendar calculations
+  const year = currentMonthDate.getFullYear();
+  const month = currentMonthDate.getMonth();
+  const monthName = currentMonthDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+  const firstDayIndex = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+
+  const hearingDatesSet = useMemo(() => {
+    const set = new Set();
+    (upcomingHearingsList || []).forEach((h) => {
+      if (h.date) set.add(h.date);
+    });
+    return set;
+  }, [upcomingHearingsList]);
+
+  const todayStr = useMemo(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }, []);
+
+  const handlePrevMonth = () => {
+    setCurrentMonthDate(new Date(year, month - 1, 1));
+  };
+  const handleNextMonth = () => {
+    setCurrentMonthDate(new Date(year, month + 1, 1));
+  };
+  const handleToday = () => {
+    const now = new Date();
+    setCurrentMonthDate(new Date(now.getFullYear(), now.getMonth(), 1));
+    setSelectedDate(todayStr);
+  };
+
+  const displayedHearings = useMemo(() => {
+    if (!selectedDate) return upcomingHearingsList;
+    return (upcomingHearingsList || []).filter((h) => h.date === selectedDate);
+  }, [selectedDate, upcomingHearingsList]);
 
   return (
     <div className="space-y-6">
@@ -36,35 +107,41 @@ export function Dashboard() {
           </p>
         </div>
 
-        {/* Primary Actions with prominent, consistent styling */}
-        <div className="flex items-center gap-2.5">
-          <Link
-            to="/judgments/upload"
-            className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-sm transition-all"
-          >
-            <Upload className="w-3.5 h-3.5 mr-2 text-[#A48658]" />
-            Upload Judgment
-          </Link>
+        <div className="flex items-center space-x-2.5">
           <Link
             to="/cases/new"
-            className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-medium rounded-[6px] bg-[#FFFFFF] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC] hover:border-[#A48658]/60 shadow-2xs transition-all"
+            className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-[6px] border border-[#DEDAD0] bg-[#FFFFFF] hover:bg-[#F4F2EC] text-[#252A29] shadow-2xs transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" />
-            Add Case
+            <Plus className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" />
+            New Case
+          </Link>
+          <Link
+            to="/judgments/upload"
+            className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-sm transition-all hover:-translate-y-0.5"
+          >
+            <Upload className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" />
+            Upload Judgment
           </Link>
         </div>
       </div>
 
-      {/* Four Consistently Designed Metric Cards */}
+      {error && (
+        <div className="p-3.5 rounded-[6px] bg-[#713F42]/10 border border-[#713F42]/30 text-[#713F42] flex items-center space-x-2 text-xs">
+          <AlertCircle className="w-4 h-4 text-[#713F42] shrink-0" />
+          <p className="font-medium">{error}</p>
+        </div>
+      )}
+
+      {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Total Judgments */}
         <div className="bg-[#FFFFFF] p-5 rounded-[8px] border border-[#DEDAD0] shadow-2xs flex flex-col justify-between hover:border-[#A48658]/50 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
-              Total Judgments
+              Indexed Judgments
             </span>
-            <div className="w-8 h-8 rounded-[6px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#747A62]">
-              <FileText className="w-4 h-4 text-[#A48658]" />
+            <div className="w-8 h-8 rounded-[6px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#252A29]">
+              <FileText className="w-4 h-4 text-[#747A62]" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline justify-between">
@@ -75,7 +152,7 @@ export function Dashboard() {
               to="/judgments"
               className="text-xs text-[#A48658] font-medium hover:underline flex items-center"
             >
-              View library <ArrowRight className="w-3 h-3 ml-1" />
+              Library <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
           </div>
         </div>
@@ -84,9 +161,9 @@ export function Dashboard() {
         <div className="bg-[#FFFFFF] p-5 rounded-[8px] border border-[#DEDAD0] shadow-2xs flex flex-col justify-between hover:border-[#A48658]/50 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
-              Active Cases
+              Active Dockets
             </span>
-            <div className="w-8 h-8 rounded-[6px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#747A62]">
+            <div className="w-8 h-8 rounded-[6px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#252A29]">
               <Briefcase className="w-4 h-4 text-[#747A62]" />
             </div>
           </div>
@@ -98,7 +175,7 @@ export function Dashboard() {
               to="/cases"
               className="text-xs text-[#A48658] font-medium hover:underline flex items-center"
             >
-              View docket <ArrowRight className="w-3 h-3 ml-1" />
+              View docket <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
           </div>
         </div>
@@ -286,13 +363,13 @@ export function Dashboard() {
           </div>
         </div>
 
-        {/* Right Column (1 Col): Upcoming Hearings */}
+        {/* Right Column (1 Col): Interactive Calendar & Upcoming Hearings */}
         <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] shadow-2xs flex flex-col">
           <div className="px-5 py-3.5 border-b border-[#DEDAD0] flex items-center justify-between bg-[#F4F2EC]/50">
             <div className="flex items-center space-x-2.5">
               <Calendar className="w-4 h-4 text-[#713F42]" />
               <h3 className="font-editorial text-sm font-bold text-[#252A29] uppercase tracking-wide">
-                Upcoming Hearings
+                Hearing Schedule & Calendar
               </h3>
             </div>
             <Link
@@ -303,13 +380,102 @@ export function Dashboard() {
             </Link>
           </div>
 
+          {/* Interactive Compact Calendar Widget */}
+          <div className="p-3 bg-[#F4F2EC]/40 border-b border-[#DEDAD0]">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold text-[#252A29] font-editorial">{monthName}</span>
+              <div className="flex items-center space-x-1">
+                <button
+                  type="button"
+                  onClick={handleToday}
+                  className="text-[10px] px-1.5 py-0.5 rounded border border-[#DEDAD0] bg-[#FFFFFF] text-[#252A29] hover:bg-[#F4F2EC] transition-colors"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrevMonth}
+                  className="p-1 rounded border border-[#DEDAD0] bg-[#FFFFFF] hover:bg-[#F4F2EC] text-[#252A29] transition-colors"
+                  title="Previous month"
+                >
+                  <ChevronLeft className="w-3 h-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextMonth}
+                  className="p-1 rounded border border-[#DEDAD0] bg-[#FFFFFF] hover:bg-[#F4F2EC] text-[#252A29] transition-colors"
+                  title="Next month"
+                >
+                  <ChevronRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            {/* Day headers */}
+            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-[#747A62] mb-1">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+
+            {/* Calendar Days */}
+            <div className="grid grid-cols-7 gap-1 text-center text-xs">
+              {Array.from({ length: firstDayIndex }).map((_, i) => (
+                <div key={`empty-${i}`} className="h-6" />
+              ))}
+              {Array.from({ length: totalDays }).map((_, i) => {
+                const dayNum = i + 1;
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                const isToday = dateStr === todayStr;
+                const isSelected = dateStr === selectedDate;
+                const hasHearing = hearingDatesSet.has(dateStr);
+
+                return (
+                  <button
+                    key={`day-${dayNum}`}
+                    type="button"
+                    onClick={() => setSelectedDate(isSelected ? null : dateStr)}
+                    className={`h-6 rounded text-[11px] font-medium flex flex-col items-center justify-center relative transition-colors ${
+                      isSelected
+                        ? 'bg-[#252A29] text-[#FFFFFF]'
+                        : isToday
+                        ? 'bg-[#A48658]/20 text-[#252A29] font-bold border border-[#A48658]/50'
+                        : 'hover:bg-[#FFFFFF] text-[#252A29]'
+                    }`}
+                  >
+                    <span>{dayNum}</span>
+                    {hasHearing && (
+                      <span
+                        className={`w-1 h-1 rounded-full absolute bottom-0.5 ${
+                          isSelected ? 'bg-[#FFFFFF]' : 'bg-[#713F42]'
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedDate && (
+              <div className="mt-2 flex items-center justify-between text-[11px] text-[#747A62] pt-1.5 border-t border-[#DEDAD0]">
+                <span>Listing on: <strong className="text-[#252A29] font-mono">{selectedDate}</strong></span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(null)}
+                  className="text-[#A48658] hover:underline font-medium"
+                >
+                  Show all
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="p-4 flex-1">
-            {upcomingHearingsList.length === 0 ? (
-              <div className="p-8 text-center space-y-2.5">
-                <Calendar className="w-8 h-8 text-[#747A62] mx-auto opacity-70" />
-                <p className="text-xs font-semibold text-[#252A29]">No pending hearings</p>
+            {displayedHearings.length === 0 ? (
+              <div className="p-6 text-center space-y-2">
+                <Calendar className="w-7 h-7 text-[#747A62] mx-auto opacity-70" />
+                <p className="text-xs font-semibold text-[#252A29]">
+                  {selectedDate ? `No hearings on ${selectedDate}` : 'No pending hearings'}
+                </p>
                 <p className="text-[11px] text-[#747A62]">
-                  No upcoming court listings scheduled on your docket.
+                  {selectedDate ? 'Select another date or view all listings.' : 'No upcoming court listings scheduled on your docket.'}
                 </p>
                 <Link
                   to="/hearings/new"
@@ -320,7 +486,7 @@ export function Dashboard() {
               </div>
             ) : (
               <div className="space-y-2.5">
-                {upcomingHearingsList.map((hearing) => (
+                {displayedHearings.map((hearing) => (
                   <div
                     key={hearing.id}
                     onClick={() => navigate(`/hearings/${hearing.id}`)}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { saveCase } from '../services/dataStorage';
+import { createCase, createHearing } from '../services/dataStorage';
 
 export function CreateCase() {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ export function CreateCase() {
   const [success, setSuccess] = useState(false);
   const [newCaseId, setNewCaseId] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -41,13 +41,11 @@ export function CreateCase() {
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const createdId = `c-${Date.now().toString().slice(-4)}`;
+    try {
       const currentYear = new Date().getFullYear();
       const generatedNumber = caseNumber.trim() || `CS (COMM) No. ${Math.floor(Math.random() * 900) + 100}/${currentYear}`;
 
-      const newCaseRecord = {
-        id: createdId,
+      const created = await createCase({
         title: title.trim(),
         caseNumber: generatedNumber,
         court,
@@ -55,32 +53,32 @@ export function CreateCase() {
         respondent: respondent.trim(),
         description: description.trim() || `Litigation matter regarding ${title.trim()} pending before ${court}.`,
         status,
-        nextHearing: nextHearing || 'None scheduled',
-        nextHearingTime: nextHearing ? '10:30 AM' : '',
-        courtRoom: 'Court Hall 4',
-        purpose: 'Preliminary Hearing / Notice',
-        hearings: nextHearing
-          ? [
-              {
-                id: `h-init-${Date.now().toString().slice(-3)}`,
-                date: nextHearing,
-                time: '10:30 AM',
-                courtRoom: 'Court Hall 4',
-                purpose: 'Preliminary Hearing / Admission',
-                status: 'Upcoming',
-                notes: 'First appearance on cause list.',
-              },
-            ]
-          : [],
-        associatedJudgments: [],
-      };
+      });
 
-      saveCase(newCaseRecord);
+      if (nextHearing) {
+        try {
+          await createHearing({
+            caseId: created.id,
+            date: nextHearing,
+            time: '10:30 AM',
+            courtRoom: 'Court Hall 4',
+            purpose: 'Preliminary Hearing / Admission',
+            status: 'Upcoming',
+            notes: 'First appearance on cause list.',
+          });
+        } catch (hErr) {
+          console.warn('Initial hearing could not be created:', hErr);
+        }
+      }
 
-      setIsSubmitting(false);
       setSuccess(true);
-      setNewCaseId(createdId);
-    }, 600);
+      setNewCaseId(created.id);
+    } catch (err) {
+      console.error('Failed to create case:', err);
+      setError(err.message || 'Failed to register case docket.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

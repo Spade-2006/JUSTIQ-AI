@@ -106,9 +106,11 @@ cp backend/.env.example backend/.env
 - `NODE_ENV`: Runtime environment.
 - `PORT`: Server port (default: `3000`).
 - `ALLOWED_ORIGINS`: Allowed CORS origins for the frontend (e.g., `http://localhost:5173`).
-- `DATABASE_URL`: Database connection string.
+- `DATABASE_URL`: MongoDB Atlas or local MongoDB connection string.
 - `JWT_SECRET`: Secret key for authentication tokens.
-- `AI_API_KEY`: API key for legal summarization LLM provider.
+- `GROQ_API_KEY`: API key for GroqCloud inference provider.
+- `GROQ_MODEL`: Model name (default: `openai/gpt-oss-120b`).
+- `GROQ_BASE_URL`: API Base URL (default: `https://api.groq.com/openai/v1`).
 
 ---
 
