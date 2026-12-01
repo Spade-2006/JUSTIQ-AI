@@ -6,19 +6,19 @@ import { requireAuth } from '@/middleware/auth';
 import { successResponse, handleApiError } from '@/utils/apiResponse';
 import { sanitizeDocument } from '@/utils/dbUtils';
 
-/**
- * GET /api/dashboard/stats
- * Computes live, actual database-derived statistics for the District Court portal:
- * - Total judgments count
- * - Total cases count
- * - Active cases count
- * - Upcoming hearings count
- * - Completed hearings count
- * - Recently uploaded judgments (latest 5)
- * - Upcoming hearing schedule (next 5)
- */
-export async function GET(request) {
-  try {
+// GET /api/dashboard/stats
+// Computes live, actual database-derived statistics for the District Court portal:
+// - Total judgments count
+// - Total cases count
+// - Active cases count
+// - Upcoming hearings count
+// - Completed hearings count
+// - Recently uploaded judgments (latest 5)
+// - Upcoming hearing schedule (next 5)
+export async function GET(request)
+{
+  try
+  {
     await requireAuth(request);
     await connectDB();
 
@@ -65,7 +65,9 @@ export async function GET(request) {
     };
 
     return successResponse(stats, 'Dashboard statistics retrieved successfully');
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

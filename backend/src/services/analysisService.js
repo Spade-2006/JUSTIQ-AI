@@ -2,18 +2,7 @@ import { structuredCompletion, getGroqConfig } from '../lib/groq.js';
 import Judgment from '../models/Judgment.js';
 import { formatExtractedTextForAi, createPageAwareChunks } from './pdfService.js';
 
-/**
- * Service orchestrating Advanced AI Legal Judgment Analysis via GroqCloud for Indian District Courts.
- * 
- * Guiding Principles & Non-Negotiable Constraints:
- * 1. Factual fidelity & Source Grounding: Information extracted ONLY from source judgment text.
- * 2. Deterministic Hallucination Defense: Citations, statutes, and legal points verified against source text.
- * 3. Traceability: Citations and findings attributed to exact source pages.
- * 4. Distinct Role Attribution: Strict separation between Court Findings, Party Arguments, and Legal Principles.
- * 5. Long Document Support: Multi-stage page-aware chunking preventing silent truncation or lost later pages.
- * 6. Concurrency & Reliability: Mutual exclusion for processing, stuck-job recovery, and previous analysis preservation on failed retries.
- */
-
+// Service orchestrating Advanced AI Legal Judgment Analysis via GroqCloud for Indian District Courts
 const SYSTEM_LEGAL_PROMPT = `
 You are JUSTIQ-AI, an expert legal analysis system specifically designed for Indian District Courts.
 Analyze the provided judgment transcript with rigorous factual accuracy, strict source fidelity, and professional legal precision.
@@ -21,100 +10,90 @@ Analyze the provided judgment transcript with rigorous factual accuracy, strict 
 NON-NEGOTIABLE LEGAL CONSTRAINTS:
 1. Ground your entire output STRICTLY in the provided judgment text.
 2. DO NOT fabricate, guess, or invent citations, case names, statutory sections, dates, or outcomes.
-3. If specific information is absent (e.g., defendant arguments, specific statutes, or clear citations), return "Not found in source document" or an empty list. Never guess.
-4. Separate findings into their authentic categories:
-   - "Court_Finding": Factual conclusions, rulings, or orders made directly by the Presiding Judge.
-   - "Party_Argument": Contentions, submissions, or claims made by Plaintiff/Petitioner or Defendant/Respondent.
-   - "Legal_Principle": Doctrinal rules or precedents applied to resolve the dispute.
-   NEVER present a party's argument as a court finding.
-5. For every citation and statute extracted, capture the exact page number from the [PAGE X] headers (return null if not attributable). Never invent page numbers.
+3. If specific information is absent, return "Not found in source document" or an empty list. Never guess.
+4. Separate findings into authentic categories: "Court_Finding", "Party_Argument", "Legal_Principle".
+5. For every citation and statute extracted, capture the exact page number from the [PAGE X] headers.
 6. Provide output strictly conforming to the requested JSON structure.
 `;
 
-/**
- * Deterministically validates citations, statutes, and legal points against source pages and full text.
- * Assigns verificationStatus: 'Source_Supported' | 'Partially_Supported' | 'Unverified' | 'Not_Found'.
- *
- * @param {Array<Object>} [pages=[]] - Structured page array from PDF extraction
- * @param {string} [fullText=''] - Full normalized text of judgment
- * @param {Object} analysisResult - Analysis payload containing citations, statutes, and legal points
- * @returns {Object} Analysis result enriched with deterministic verification statuses and corrected page links
- */
-export function verifySourceGrounding(pages = [], fullText = '', analysisResult = {}) {
+// Helper: matches a list of search terms against source pages and full text
+function matchTermsInPages(terms, reportedPage, pages, normFullText)
+{
+  const totalPages = pages.length;
+  let confirmedPage = (reportedPage && reportedPage >= 1 && reportedPage <= totalPages) ? reportedPage : null;
+  const validTerms = terms.filter((t) => t && t.length >= 3).map((t) => t.toLowerCase());
+
+  if (validTerms.length === 0)
+  {
+    return { status: 'Unverified', page: confirmedPage };
+  }
+
+  const matches = (text) => validTerms.some((term) => text.includes(term));
+
+  if (confirmedPage)
+  {
+    const pageObj = pages.find((p) => p.pageNumber === confirmedPage);
+    if (pageObj && matches(pageObj.text.toLowerCase()))
+    {
+      return { status: 'Source_Supported', page: confirmedPage };
+    }
+  }
+
+  for (const page of pages)
+  {
+    if (matches(page.text.toLowerCase()))
+    {
+      return {
+        status: confirmedPage ? 'Partially_Supported' : 'Source_Supported',
+        page: page.pageNumber,
+      };
+    }
+  }
+
+  if (matches(normFullText))
+  {
+    return { status: 'Partially_Supported', page: confirmedPage };
+  }
+
+  return { status: 'Not_Found', page: confirmedPage };
+}
+
+// Deterministically validates citations, statutes, and legal points against source pages and full text
+export function verifySourceGrounding(pages = [], fullText = '', analysisResult = {})
+{
   const normFullText = (fullText || '').toLowerCase();
   const totalPages = pages.length;
 
-  // Helper: Get text for a specific 1-based page number
-  const getPageText = (pageNum) => {
-    if (!pageNum || pageNum < 1 || pageNum > totalPages) return null;
+  const getPageText = (pageNum) =>
+  {
+    if (!pageNum || pageNum < 1 || pageNum > totalPages)
+    {
+      return null;
+    }
     const pageObj = pages.find((p) => p.pageNumber === pageNum);
     return pageObj ? pageObj.text.toLowerCase() : null;
   };
 
   // 1. Verify Citations
-  const verifiedCitations = (analysisResult.citations || []).map((citation) => {
+  const verifiedCitations = (analysisResult.citations || []).map((citation) =>
+  {
     const rawCaseName = (citation.caseName || '').trim();
     const rawCitation = (citation.citation || '').trim();
     const rawSourceText = (citation.sourceText || '').trim();
     const rawCourt = (citation.court || '').trim();
 
-    const normCase = rawCaseName.toLowerCase();
-    const normCit = rawCitation.toLowerCase();
-    const normExcerpt = rawSourceText.toLowerCase();
-
-    let reportedPage = typeof citation.sourcePage === 'number'
+    const reportedPage = typeof citation.sourcePage === 'number'
       ? citation.sourcePage
       : typeof citation.pageNumber === 'number'
-        ? citation.pageNumber
-        : null;
+      ? citation.pageNumber
+      : null;
 
-    // Validate page bounds
-    if (reportedPage && (reportedPage < 1 || reportedPage > totalPages)) {
-      reportedPage = null;
-    }
-
-    let status = 'Unverified';
-    let confirmedPage = reportedPage;
-
-    // Check if present on the specified source page
-    const pageText = reportedPage ? getPageText(reportedPage) : null;
-    const matchesOnReportedPage =
-      pageText &&
-      ((normCit && pageText.includes(normCit)) ||
-        (normCase && normCase.length > 4 && pageText.includes(normCase)) ||
-        (normExcerpt && normExcerpt.length > 10 && pageText.includes(normExcerpt)));
-
-    if (matchesOnReportedPage) {
-      status = 'Source_Supported';
-    } else {
-      // Search across all pages to find if it exists on a different page
-      let foundOnOtherPage = null;
-      for (const p of pages) {
-        const pText = p.text.toLowerCase();
-        if (
-          (normCit && pText.includes(normCit)) ||
-          (normCase && normCase.length > 4 && pText.includes(normCase)) ||
-          (normExcerpt && normExcerpt.length > 10 && pText.includes(normExcerpt))
-        ) {
-          foundOnOtherPage = p.pageNumber;
-          break;
-        }
-      }
-
-      if (foundOnOtherPage) {
-        confirmedPage = foundOnOtherPage;
-        status = reportedPage ? 'Partially_Supported' : 'Source_Supported';
-      } else if (
-        (normCit && normFullText.includes(normCit)) ||
-        (normCase && normCase.length > 4 && normFullText.includes(normCase)) ||
-        (normExcerpt && normExcerpt.length > 10 && normFullText.includes(normExcerpt))
-      ) {
-        status = 'Partially_Supported';
-      } else if (normCit || normCase) {
-        // Neither citation text nor case name found anywhere in the source document
-        status = 'Not_Found';
-      }
-    }
+    const { status, page: confirmedPage } = matchTermsInPages(
+      [rawCitation, rawCaseName, rawSourceText],
+      reportedPage,
+      pages,
+      normFullText
+    );
 
     return {
       caseName: rawCaseName,
@@ -132,68 +111,25 @@ export function verifySourceGrounding(pages = [], fullText = '', analysisResult 
   });
 
   // 2. Verify Statutes
-  const verifiedStatutes = (analysisResult.statutes || []).map((statute) => {
+  const verifiedStatutes = (analysisResult.statutes || []).map((statute) =>
+  {
     const rawAct = (statute.act || '').trim();
     const rawSection = (statute.section || '').trim();
     const rawArticle = (statute.article || '').trim();
     const rawSourceText = (statute.sourceText || '').trim();
 
-    const normAct = rawAct.toLowerCase();
-    const normSection = rawSection.toLowerCase();
-    const normArticle = rawArticle.toLowerCase();
-    const normExcerpt = rawSourceText.toLowerCase();
-
-    let reportedPage = typeof statute.sourcePage === 'number'
+    const reportedPage = typeof statute.sourcePage === 'number'
       ? statute.sourcePage
       : typeof statute.pageNumber === 'number'
-        ? statute.pageNumber
-        : null;
+      ? statute.pageNumber
+      : null;
 
-    if (reportedPage && (reportedPage < 1 || reportedPage > totalPages)) {
-      reportedPage = null;
-    }
-
-    let status = 'Unverified';
-    let confirmedPage = reportedPage;
-
-    const pageText = reportedPage ? getPageText(reportedPage) : null;
-    const matchesOnPage =
-      pageText &&
-      ((normSection && pageText.includes(normSection)) ||
-        (normArticle && pageText.includes(normArticle)) ||
-        (normAct && normAct.length > 5 && pageText.includes(normAct)) ||
-        (normExcerpt && normExcerpt.length > 10 && pageText.includes(normExcerpt)));
-
-    if (matchesOnPage) {
-      status = 'Source_Supported';
-    } else {
-      let foundOnOtherPage = null;
-      for (const p of pages) {
-        const pText = p.text.toLowerCase();
-        if (
-          (normSection && pText.includes(normSection)) ||
-          (normArticle && pText.includes(normArticle)) ||
-          (normAct && normAct.length > 5 && pText.includes(normAct)) ||
-          (normExcerpt && normExcerpt.length > 10 && pText.includes(normExcerpt))
-        ) {
-          foundOnOtherPage = p.pageNumber;
-          break;
-        }
-      }
-
-      if (foundOnOtherPage) {
-        confirmedPage = foundOnOtherPage;
-        status = reportedPage ? 'Partially_Supported' : 'Source_Supported';
-      } else if (
-        (normSection && normFullText.includes(normSection)) ||
-        (normArticle && normFullText.includes(normArticle)) ||
-        (normAct && normAct.length > 5 && normFullText.includes(normAct))
-      ) {
-        status = 'Partially_Supported';
-      } else if (normAct || normSection || normArticle) {
-        status = 'Not_Found';
-      }
-    }
+    const { status, page: confirmedPage } = matchTermsInPages(
+      [rawSection, rawArticle, rawAct, rawSourceText],
+      reportedPage,
+      pages,
+      normFullText
+    );
 
     return {
       act: rawAct,
@@ -210,7 +146,8 @@ export function verifySourceGrounding(pages = [], fullText = '', analysisResult 
   });
 
   // 3. Verify Structured Legal Points
-  const verifiedLegalPoints = (analysisResult.structuredLegalPoints || []).map((point) => {
+  const verifiedLegalPoints = (analysisResult.structuredLegalPoints || []).map((point) =>
+  {
     const rawPoint = (point.point || '').trim();
     const rawExcerpt = (point.sourceExcerpt || '').trim();
     const rawStatutory = (point.statutoryProvision || '').trim();
@@ -218,23 +155,34 @@ export function verifySourceGrounding(pages = [], fullText = '', analysisResult 
     const normPoint = rawPoint.toLowerCase();
 
     let pageNum = typeof point.pageNumber === 'number' ? point.pageNumber : null;
-    if (pageNum && (pageNum < 1 || pageNum > totalPages)) {
+    if (pageNum && (pageNum < 1 || pageNum > totalPages))
+    {
       pageNum = null;
     }
 
     let status = 'Unverified';
-    if (pageNum && normExcerpt && normExcerpt.length > 10) {
+    if (pageNum && normExcerpt && normExcerpt.length > 10)
+    {
       const pageText = getPageText(pageNum);
-      if (pageText && pageText.includes(normExcerpt)) {
+      if (pageText && pageText.includes(normExcerpt))
+      {
         status = 'Source_Supported';
-      } else if (normFullText.includes(normExcerpt)) {
+      }
+      else if (normFullText.includes(normExcerpt))
+      {
         status = 'Partially_Supported';
-      } else {
+      }
+      else
+      {
         status = 'Not_Found';
       }
-    } else if (normExcerpt && normExcerpt.length > 10) {
+    }
+    else if (normExcerpt && normExcerpt.length > 10)
+    {
       status = normFullText.includes(normExcerpt) ? 'Source_Supported' : 'Not_Found';
-    } else if (normPoint && normFullText.includes(normPoint.slice(0, 30))) {
+    }
+    else if (normPoint && normFullText.includes(normPoint.slice(0, 30)))
+    {
       status = 'Partially_Supported';
     }
 
@@ -259,16 +207,9 @@ export function verifySourceGrounding(pages = [], fullText = '', analysisResult 
   };
 }
 
-/**
- * Analyzes a single context slice or chunk of a legal judgment using GroqCloud.
- *
- * @param {string} sourceContext - Page-delimited text of the judgment or chunk
- * @param {Object} judgmentMeta - Document metadata
- * @param {Array<Object>} candidateJudgmentsInfo - Real candidate judgments from DB
- * @param {Object} [options]
- * @returns {Promise<{ result: Object, model: string, usage: Object }>}
- */
-async function analyzeJudgmentChunk(sourceContext, judgmentMeta, candidateJudgmentsInfo = [], options = {}) {
+// Analyzes a single context slice or chunk of a legal judgment using GroqCloud
+async function analyzeJudgmentChunk(sourceContext, judgmentMeta, candidateJudgmentsInfo = [], options = {})
+{
   const isChunk = Boolean(options.isChunk);
   const chunkHeader = isChunk
     ? `[CHUNK ${options.chunkIndex + 1} OF ${options.totalChunks} (Pages ${options.startPage} to ${options.endPage})]`
@@ -363,14 +304,11 @@ Provide your response strictly in the following JSON structure:
       { role: 'system', content: SYSTEM_LEGAL_PROMPT },
       { role: 'user', content: userPrompt },
     ],
-    {
-      temperature: 0.1,
-    }
+    { temperature: 0.1 }
   );
 
   const parsed = completion.data;
 
-  // Build clean baseline structure
   const rawExecutiveSummary = {
     conciseSummary: parsed.executiveSummary?.conciseSummary || 'Not found in source document',
     backgroundAndFacts: parsed.executiveSummary?.backgroundAndFacts || 'Not found in source document',
@@ -441,13 +379,16 @@ Provide your response strictly in the following JSON structure:
     reliefGrantedOrDenied: parsed.caseAnalysis?.reliefGrantedOrDenied || 'Not found in source document',
   };
 
-  // Only retain relation matches that correspond to genuine database candidate records
   const matchedRelations = [];
-  if (Array.isArray(parsed.discoveredRelatedJudgments)) {
-    for (const disc of parsed.discoveredRelatedJudgments) {
-      if (disc.judgmentId) {
+  if (Array.isArray(parsed.discoveredRelatedJudgments))
+  {
+    for (const disc of parsed.discoveredRelatedJudgments)
+    {
+      if (disc.judgmentId)
+      {
         const candidate = candidateJudgmentsInfo.find((cand) => cand.id === String(disc.judgmentId));
-        if (candidate) {
+        if (candidate)
+        {
           matchedRelations.push({
             judgmentId: candidate.id,
             caseNumber: candidate.caseNumber,
@@ -479,26 +420,17 @@ Provide your response strictly in the following JSON structure:
   };
 }
 
-/**
- * Executes the complete AI Judgment Analysis on an uploaded judgment text.
- * Automatically selects between single-pass analysis and multi-chunk page-aware pipeline
- * depending on document length, avoiding silent truncation.
- *
- * @param {string} judgmentText - Normalized extracted text
- * @param {Object} judgmentMeta - Judgment metadata
- * @param {Array<Object>} [existingJudgments=[]] - Existing database records for candidate relation discovery
- * @param {Array<Object>} [extractedPages=[]] - Extracted page objects with page numbers
- * @param {Object} [options={}] - Options (e.g. diagnostics, incomplete status)
- * @returns {Promise<{ result: Object, model: string, metrics: Object }>}
- */
+// Executes complete AI Judgment Analysis on uploaded judgment text
 export async function analyzeJudgmentWithGroq(
   judgmentText,
   judgmentMeta,
   existingJudgments = [],
   extractedPages = [],
   options = {}
-) {
-  if (!judgmentText || judgmentText.trim().length < 50) {
+)
+{
+  if (!judgmentText || judgmentText.trim().length < 50)
+  {
     throw new Error('Judgment text is too short or empty for AI analysis.');
   }
 
@@ -515,8 +447,6 @@ export async function analyzeJudgmentWithGroq(
 
   const isPartiallyExtractable = options.isPartiallyExtractable || false;
   const unextractablePages = options.unextractablePages || [];
-
-  // Decide pipeline strategy: Single pass (< 45,000 chars) vs Multi-chunk (> 45,000 chars)
   const isMultiChunkNeeded = extractedPages.length > 1 && judgmentText.length > 45000;
 
   let finalAnalysis;
@@ -527,10 +457,8 @@ export async function analyzeJudgmentWithGroq(
   let chunkCount = 1;
   let chunkFailures = 0;
 
-  if (!isMultiChunkNeeded) {
-    // -------------------------------------------------------------
-    // Single-Pass Analysis Pipeline
-    // -------------------------------------------------------------
+  if (!isMultiChunkNeeded)
+  {
     const sourceContext = formatExtractedTextForAi({
       pages: extractedPages,
       isPartiallyExtractable,
@@ -549,15 +477,15 @@ export async function analyzeJudgmentWithGroq(
 
     finalAnalysis = completion.result;
     modelUsed = completion.model;
-    if (completion.usage) {
+    if (completion.usage)
+    {
       totalPromptTokens = completion.usage.prompt_tokens || 0;
       totalCompletionTokens = completion.usage.completion_tokens || 0;
       totalTokens = completion.usage.total_tokens || (totalPromptTokens + totalCompletionTokens);
     }
-  } else {
-    // -------------------------------------------------------------
-    // Multi-Chunk Controlled Pipeline for Lengthy Court Judgments
-    // -------------------------------------------------------------
+  }
+  else
+  {
     const chunks = createPageAwareChunks(extractedPages, {
       maxCharactersPerChunk: 40000,
       pageOverlap: 1,
@@ -574,9 +502,11 @@ export async function analyzeJudgmentWithGroq(
     const aggregatedRelations = [];
     const chunkSummaries = [];
 
-    for (let idx = 0; idx < chunks.length; idx++) {
+    for (let idx = 0; idx < chunks.length; idx++)
+    {
       const chunk = chunks[idx];
-      try {
+      try
+      {
         const chunkCompletion = await analyzeJudgmentChunk(
           chunk.text,
           judgmentMeta,
@@ -591,14 +521,16 @@ export async function analyzeJudgmentWithGroq(
         );
 
         modelUsed = chunkCompletion.model;
-        if (chunkCompletion.usage) {
+        if (chunkCompletion.usage)
+        {
           totalPromptTokens += chunkCompletion.usage.prompt_tokens || 0;
           totalCompletionTokens += chunkCompletion.usage.completion_tokens || 0;
           totalTokens += chunkCompletion.usage.total_tokens || 0;
         }
 
         const res = chunkCompletion.result;
-        if (res.executiveSummary?.conciseSummary && res.executiveSummary.conciseSummary !== 'Not found in source document') {
+        if (res.executiveSummary?.conciseSummary && res.executiveSummary.conciseSummary !== 'Not found in source document')
+        {
           chunkSummaries.push(`[Pages ${chunk.startPage}-${chunk.endPage}]: ${res.executiveSummary.conciseSummary}`);
         }
 
@@ -610,43 +542,48 @@ export async function analyzeJudgmentWithGroq(
         aggregatedDefendantArgs.push(...res.caseAnalysis.defendantArguments);
         aggregatedCourtReasoning.push(...res.caseAnalysis.courtReasoning);
         aggregatedRelations.push(...res.discoveredRelatedJudgments);
-      } catch (chunkErr) {
+      }
+      catch (chunkErr)
+      {
         chunkFailures++;
         console.warn(`Chunk ${idx + 1}/${chunks.length} analysis failed: ${chunkErr.message}`);
       }
     }
 
-    if (chunkFailures === chunks.length) {
+    if (chunkFailures === chunks.length)
+    {
       throw new Error(`All ${chunks.length} document chunk analyses failed.`);
     }
 
-    // Deduplicate citations by normalized citation string or case name
     const citMap = new Map();
-    for (const c of aggregatedCitations) {
+    for (const c of aggregatedCitations)
+    {
       const key = (c.citation || c.caseName || '').toLowerCase().trim();
-      if (key && !citMap.has(key)) {
+      if (key && !citMap.has(key))
+      {
         citMap.set(key, c);
       }
     }
 
-    // Deduplicate statutes by normalized act and section
     const statMap = new Map();
-    for (const s of aggregatedStatutes) {
+    for (const s of aggregatedStatutes)
+    {
       const key = `${(s.act || '').toLowerCase()}:::${(s.section || s.article || '').toLowerCase()}`.trim();
-      if (key !== ':::' && !statMap.has(key)) {
+      if (key !== ':::' && !statMap.has(key))
+      {
         statMap.set(key, s);
       }
     }
 
-    // Deduplicate related judgments by judgmentId
     const relMap = new Map();
-    for (const r of aggregatedRelations) {
-      if (r.judgmentId && !relMap.has(r.judgmentId.toString())) {
+    for (const r of aggregatedRelations)
+    {
+      if (r.judgmentId && !relMap.has(r.judgmentId.toString()))
+      {
         relMap.set(r.judgmentId.toString(), r);
       }
     }
 
-    // Synthesize final consolidated executive summary from chunk summaries and findings
     const consolidatedConcise = chunkSummaries.length > 0
       ? chunkSummaries.join(' ')
       : 'Comprehensive multi-part judgment adjudicated by the District Court.';
@@ -676,12 +613,8 @@ export async function analyzeJudgmentWithGroq(
     };
   }
 
-  // -------------------------------------------------------------
-  // Deterministic Source Grounding & Hallucination Defense
-  // -------------------------------------------------------------
   const groundedResult = verifySourceGrounding(extractedPages, judgmentText, finalAnalysis);
 
-  // Incomplete document notices
   groundedResult.isIncomplete = isPartiallyExtractable;
   groundedResult.incompleteNotice = isPartiallyExtractable
     ? `Notice: Analysis grounded on readable pages only (${extractedPages.filter((p) => p.hasExtractableText).length}/${extractedPages.length} pages). Scanned or unextractable pages [${unextractablePages.join(', ')}] were excluded from factual findings.`
@@ -708,38 +641,26 @@ export async function analyzeJudgmentWithGroq(
   };
 }
 
-/**
- * Executes the complete end-to-end AI analysis pipeline for a given judgment document.
- * 
- * Includes:
- * - Concurrency control with locked 'Processing' state and timeout recovery.
- * - OCR and extraction validation guards (empty/scanned document rejection).
- * - Multi-chunk / single-pass analysis execution.
- * - Previous successful analysis preservation on failed retry attempts.
- * - Full database persistence of structured legal analysis.
- * 
- * @param {string} judgmentId - Target judgment ObjectId
- * @param {Object} [options]
- * @param {boolean} [options.forceRetry=false] - Whether to re-run if already completed or stuck
- * @returns {Promise<Object>} Updated Judgment document
- */
-export async function runAnalysisPipeline(judgmentId, options = {}) {
+// Executes complete end-to-end AI analysis pipeline for a given judgment document
+export async function runAnalysisPipeline(judgmentId, options = {})
+{
   const judgment = await Judgment.findById(judgmentId)
     .select('+extractedText +extractedPages')
     .exec();
 
-  if (!judgment) {
+  if (!judgment)
+  {
     const error = new Error('Judgment not found for analysis.');
     error.status = 404;
     error.code = 'RESOURCE_NOT_FOUND';
     throw error;
   }
 
-  // Concurrency guard: Prevent simultaneous duplicate processing
-  if (judgment.aiAnalysisStatus === 'Processing' && !options.forceRetry) {
-    // Check if processing lock is stale (> 15 minutes)
+  if (judgment.aiAnalysisStatus === 'Processing' && !options.forceRetry)
+  {
     const isStale = judgment.updatedAt && Date.now() - new Date(judgment.updatedAt).getTime() > 15 * 60 * 1000;
-    if (!isStale) {
+    if (!isStale)
+    {
       const error = new Error('This judgment is currently undergoing AI analysis. Please wait.');
       error.status = 409;
       error.code = 'PROCESSING_IN_PROGRESS';
@@ -748,8 +669,8 @@ export async function runAnalysisPipeline(judgmentId, options = {}) {
     console.warn(`Recovering from stale 'Processing' lock for judgment ${judgmentId}`);
   }
 
-  // Pre-analysis validation checks on extraction quality
-  if (judgment.extractionStatus === 'OCR_Required') {
+  if (judgment.extractionStatus === 'OCR_Required')
+  {
     const error = new Error(
       'Document requires OCR text recognition before AI analysis can run. Extracted text is empty or scanned.'
     );
@@ -758,7 +679,8 @@ export async function runAnalysisPipeline(judgmentId, options = {}) {
     throw error;
   }
 
-  if (judgment.extractionStatus === 'Failed') {
+  if (judgment.extractionStatus === 'Failed')
+  {
     const error = new Error(
       `Text extraction failed for this document: ${judgment.extractionError || 'Corrupted or unreadable PDF'}. Please re-upload a valid document.`
     );
@@ -771,14 +693,14 @@ export async function runAnalysisPipeline(judgmentId, options = {}) {
     judgment.extractionStatus === 'Empty' ||
     !judgment.extractedText ||
     judgment.extractedText.trim().length === 0
-  ) {
+  )
+  {
     const error = new Error('No extracted text available for this judgment. Please upload a valid PDF first.');
     error.status = 400;
     error.code = 'NO_EXTRACTED_TEXT';
     throw error;
   }
 
-  // Snapshot previous successful analysis to preserve on retry failures
   const hasExistingAnalysis = Boolean(judgment.analysisResult);
   const existingAnalysisResult = hasExistingAnalysis ? judgment.analysisResult.toObject() : null;
   const existingSummary = judgment.summary;
@@ -789,13 +711,12 @@ export async function runAnalysisPipeline(judgmentId, options = {}) {
   const existingModel = judgment.analysisModel;
   const existingAnalyzedAt = judgment.analyzedAt;
 
-  // Set status to Processing
   judgment.aiAnalysisStatus = 'Processing';
   judgment.analysisError = '';
   await judgment.save();
 
-  try {
-    // Retrieve candidate existing database judgments (excluding current record)
+  try
+  {
     const candidateJudgments = await Judgment.find({
       _id: { $ne: judgment._id },
     })
@@ -818,37 +739,38 @@ export async function runAnalysisPipeline(judgmentId, options = {}) {
       }
     );
 
-    // Save structured analysis results
     judgment.analysisResult = result;
     judgment.aiAnalysisStatus = 'Completed';
     judgment.analysisModel = model;
     judgment.analyzedAt = new Date();
     judgment.analysisError = '';
 
-    // Update backward-compatible summary fields
     judgment.summary = result.executiveSummary.conciseSummary;
     judgment.legalPoints = result.legalPoints;
     judgment.citations = result.citations.map((c) => `${c.caseName} ${c.citation}`.trim()).filter(Boolean);
     judgment.statutes = result.statutes.map((s) => `${s.act} ${s.section}`.trim()).filter(Boolean);
 
-    // Link discovered related judgments if not already present
     const discoveredIds = result.discoveredRelatedJudgments.map((d) => d.judgmentId).filter(Boolean);
     const existingRelatedSet = new Set((judgment.relatedJudgments || []).map((id) => id.toString()));
-    for (const dId of discoveredIds) {
-      if (!existingRelatedSet.has(dId.toString())) {
+    for (const dId of discoveredIds)
+    {
+      if (!existingRelatedSet.has(dId.toString()))
+      {
         judgment.relatedJudgments.push(dId);
       }
     }
 
     await judgment.save();
     return judgment;
-  } catch (err) {
-    // Preserve earlier successful analysis on failed retry
+  }
+  catch (err)
+  {
     judgment.aiAnalysisStatus = 'Failed';
     judgment.analysisError = err.message || 'AI analysis processing failed.';
     judgment.retryCount = (judgment.retryCount || 0) + 1;
 
-    if (hasExistingAnalysis && existingAnalysisResult) {
+    if (hasExistingAnalysis && existingAnalysisResult)
+    {
       judgment.analysisResult = existingAnalysisResult;
       judgment.summary = existingSummary;
       judgment.legalPoints = existingLegalPoints;

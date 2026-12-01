@@ -6,16 +6,17 @@ import { successResponse, errorResponse, handleApiError } from '@/utils/apiRespo
 import { isValidObjectId, sanitizeDocument } from '@/utils/dbUtils';
 import { HEARING_TYPES, HEARING_STATUSES } from '@/utils/constants';
 
-/**
- * GET /api/hearings/[id]
- * Retrieves details of a specific hearing, populated with case information.
- */
-export async function GET(request, { params }) {
-  try {
+// GET /api/hearings/[id]
+// Retrieves details of a specific hearing, populated with case information.
+export async function GET(request, { params })
+{
+  try
+  {
     await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid hearing identifier format: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
@@ -32,41 +33,50 @@ export async function GET(request, { params }) {
       })
       .exec();
 
-    if (!hearing) {
+    if (!hearing)
+    {
       return errorResponse('Hearing not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
     return successResponse(sanitizeDocument(hearing), 'Hearing details retrieved successfully');
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }
 
-/**
- * PATCH /api/hearings/[id]
- * Updates hearing details: reschedule date, update status, courtroom, presidingJudge, or notes.
- * Enforces resource ownership: only the assigned lawyer, Court Officials, or Admins can modify.
- */
-export async function PATCH(request, { params }) {
-  try {
+// PATCH /api/hearings/[id]
+// Updates hearing details: reschedule date, update status, courtroom, presidingJudge, or notes.
+// Enforces resource ownership: only the assigned lawyer, Court Officials, or Admins can modify.
+export async function PATCH(request, { params })
+{
+  try
+  {
     const authUser = await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid hearing identifier format: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return errorResponse('Invalid JSON request body', 'INVALID_JSON', 400);
     }
 
     // Explicitly reject modifications to protected fields
     const protectedFields = ['_id', 'id', 'createdBy', 'createdAt', 'updatedAt'];
-    for (const field of protectedFields) {
-      if (body[field] !== undefined) {
+    for (const field of protectedFields)
+    {
+      if (body[field] !== undefined)
+      {
         return errorResponse(`Modification of protected field '${field}' is not permitted.`, 'FORBIDDEN_FIELD', 400);
       }
     }
@@ -74,65 +84,82 @@ export async function PATCH(request, { params }) {
     await connectDB();
 
     const hearing = await Hearing.findById(id).exec();
-    if (!hearing) {
+    if (!hearing)
+    {
       return errorResponse('Hearing not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
     // Ownership check: only assigned lawyer, Court Official, or Admin can modify
-    if (hearing.caseReference) {
+    if (hearing.caseReference)
+    {
       const referencedCase = await Case.findById(hearing.caseReference).exec();
-      if (referencedCase) {
-        if (referencedCase.assignedLawyer) {
+      if (referencedCase)
+      {
+        if (referencedCase.assignedLawyer)
+        {
           const canModify = checkResourceOwnership(authUser, referencedCase.assignedLawyer, {
             allowAdmin: true,
             allowCourtOfficial: true,
           });
-          if (!canModify) {
+          if (!canModify)
+          {
             return errorResponse('Access denied. You do not have permission to modify hearings for this case.', 'FORBIDDEN', 403);
           }
-        } else if (authUser.role === 'Lawyer') {
+        }
+        else if (authUser.role === 'Lawyer')
+        {
           return errorResponse('Access denied. Lawyers cannot modify hearings on unassigned cases.', 'FORBIDDEN', 403);
         }
       }
     }
 
     // If updating caseReference, verify the new case exists and ownership holds
-    if (body.caseReference !== undefined) {
-      if (!isValidObjectId(body.caseReference)) {
+    if (body.caseReference !== undefined)
+    {
+      if (!isValidObjectId(body.caseReference))
+      {
         return errorResponse(`Invalid caseReference ID: ${body.caseReference}`, 'INVALID_IDENTIFIER', 400);
       }
       const newCase = await Case.findById(body.caseReference).exec();
-      if (!newCase) {
+      if (!newCase)
+      {
         return errorResponse(`Referenced case ${body.caseReference} does not exist.`, 'INVALID_REFERENCE', 400);
       }
-      if (authUser.role === 'Lawyer' && String(newCase.assignedLawyer) !== String(authUser.id)) {
+      if (authUser.role === 'Lawyer' && String(newCase.assignedLawyer) !== String(authUser.id))
+      {
         return errorResponse('Cannot move hearing to a case not assigned to your chambers.', 'FORBIDDEN', 403);
       }
       hearing.caseReference = body.caseReference;
     }
 
     // Validate hearingDate if updating
-    if (body.hearingDate !== undefined) {
+    if (body.hearingDate !== undefined)
+    {
       const parsed = new Date(body.hearingDate);
-      if (isNaN(parsed.getTime())) {
+      if (isNaN(parsed.getTime()))
+      {
         return errorResponse('Invalid hearingDate format', 'VALIDATION_ERROR', 400);
       }
       hearing.hearingDate = parsed;
     }
 
     // Validate status if updating
-    if (body.status !== undefined) {
+    if (body.status !== undefined)
+    {
       const trimmedStatus = String(body.status).trim();
-      if (!HEARING_STATUSES.includes(trimmedStatus)) {
+      if (!HEARING_STATUSES.includes(trimmedStatus))
+      {
         return errorResponse(`'${trimmedStatus}' is not a valid hearing status. Allowed: ${HEARING_STATUSES.join(', ')}`, 'VALIDATION_ERROR', 400);
       }
       hearing.status = trimmedStatus;
     }
 
     // Validate hearingType if updating
-    if (body.hearingType !== undefined) {
+    if (body.hearingType !== undefined)
+    {
       const trimmedType = String(body.hearingType).trim();
-      if (!HEARING_TYPES.includes(trimmedType)) {
+      if (!HEARING_TYPES.includes(trimmedType))
+      {
         return errorResponse(`'${trimmedType}' is not a valid hearing type. Allowed: ${HEARING_TYPES.join(', ')}`, 'VALIDATION_ERROR', 400);
       }
       hearing.hearingType = trimmedType;
@@ -140,8 +167,10 @@ export async function PATCH(request, { params }) {
 
     // Update other updatable fields
     const safeFields = ['hearingTime', 'courtroom', 'presidingJudge', 'notes'];
-    for (const field of safeFields) {
-      if (body[field] !== undefined) {
+    for (const field of safeFields)
+    {
+      if (body[field] !== undefined)
+      {
         hearing[field] = typeof body[field] === 'string' ? body[field].trim() : body[field];
       }
     }
@@ -153,45 +182,55 @@ export async function PATCH(request, { params }) {
       .exec();
 
     return successResponse(sanitizeDocument(updated), 'Hearing updated successfully');
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }
 
-/**
- * DELETE /api/hearings/[id]
- * Deletes or cancels a hearing record.
- * Enforces resource ownership: only the assigned lawyer, Court Officials, or Admins can delete.
- */
-export async function DELETE(request, { params }) {
-  try {
+// DELETE /api/hearings/[id]
+// Deletes or cancels a hearing record.
+// Enforces resource ownership: only the assigned lawyer, Court Officials, or Admins can delete.
+export async function DELETE(request, { params })
+{
+  try
+  {
     const authUser = await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid hearing identifier format: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
     await connectDB();
 
     const hearing = await Hearing.findById(id).exec();
-    if (!hearing) {
+    if (!hearing)
+    {
       return errorResponse('Hearing not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
     // Ownership check: only assigned lawyer, Court Official, or Admin can delete
-    if (hearing.caseReference) {
+    if (hearing.caseReference)
+    {
       const referencedCase = await Case.findById(hearing.caseReference).exec();
-      if (referencedCase) {
-        if (referencedCase.assignedLawyer) {
+      if (referencedCase)
+      {
+        if (referencedCase.assignedLawyer)
+        {
           const canDelete = checkResourceOwnership(authUser, referencedCase.assignedLawyer, {
             allowAdmin: true,
             allowCourtOfficial: true,
           });
-          if (!canDelete) {
+          if (!canDelete)
+          {
             return errorResponse('Access denied. You do not have permission to delete hearings for this case.', 'FORBIDDEN', 403);
           }
-        } else if (authUser.role === 'Lawyer') {
+        }
+        else if (authUser.role === 'Lawyer')
+        {
           return errorResponse('Access denied. Lawyers cannot delete hearings on unassigned cases.', 'FORBIDDEN', 403);
         }
       }
@@ -200,7 +239,9 @@ export async function DELETE(request, { params }) {
     await Hearing.findByIdAndDelete(id).exec();
 
     return successResponse({ id }, 'Hearing deleted successfully');
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

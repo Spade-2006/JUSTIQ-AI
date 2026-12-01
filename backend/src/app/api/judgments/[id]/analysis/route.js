@@ -4,17 +4,18 @@ import { requireAuth, checkResourceOwnership } from '@/middleware/auth';
 import { successResponse, errorResponse, handleApiError } from '@/utils/apiResponse';
 import { isValidObjectId, sanitizeDocument } from '@/utils/dbUtils';
 
-/**
- * GET /api/judgments/[id]/analysis
- * Retrieves the comprehensive structured AI analysis result for a judgment.
- * Enforces resource ownership: only the uploader, Court Officials, or Admins can access.
- */
-export async function GET(request, { params }) {
-  try {
+// GET /api/judgments/[id]/analysis
+// Retrieves the comprehensive structured AI analysis result for a judgment.
+// Enforces resource ownership: only the uploader, Court Officials, or Admins can access.
+export async function GET(request, { params })
+{
+  try
+  {
     const authUser = await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid judgment identifier: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
@@ -25,7 +26,8 @@ export async function GET(request, { params }) {
       .populate('relatedJudgments', 'judgmentTitle caseNumber court judgmentDate')
       .exec();
 
-    if (!judgment) {
+    if (!judgment)
+    {
       return errorResponse('Judgment not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
@@ -34,7 +36,8 @@ export async function GET(request, { params }) {
       allowAdmin: true,
       allowCourtOfficial: true,
     });
-    if (!canAccess) {
+    if (!canAccess)
+    {
       return errorResponse(
         'Access denied. You do not have permission to view AI analysis for this judgment.',
         'FORBIDDEN',
@@ -42,7 +45,8 @@ export async function GET(request, { params }) {
       );
     }
 
-    if (!judgment.analysisResult && judgment.aiAnalysisStatus !== 'Completed') {
+    if (!judgment.analysisResult && judgment.aiAnalysisStatus !== 'Completed')
+    {
       return successResponse(
         {
           id: judgment._id.toString(),
@@ -74,7 +78,9 @@ export async function GET(request, { params }) {
     };
 
     return successResponse(responsePayload, 'AI Analysis retrieved successfully');
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

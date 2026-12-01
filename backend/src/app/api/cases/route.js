@@ -7,22 +7,22 @@ import { successResponse, paginatedResponse, errorResponse, handleApiError } fro
 import { isValidObjectId, sanitizeDocument } from '@/utils/dbUtils';
 import { CASE_TYPES, CASE_STATUSES } from '@/utils/constants';
 
-/**
- * GET /api/cases
- * Retrieves cases with search, filtering, sorting, and pagination.
- * Query params:
- * - search: searches caseNumber, caseTitle, plaintiff, defendant
- * - court: exact court filter
- * - caseType: exact case type filter
- * - status: case status (Active, Pending, Adjourned, Disposed, Closed)
- * - assignedLawyer: filter by assigned lawyer ObjectId
- * - sortBy: caseTitle, caseNumber, createdAt, caseStatus
- * - order: 'asc' or 'desc' (default: 'desc')
- * - page: page number (default 1)
- * - limit: items per page (default 20, max 100)
- */
-export async function GET(request) {
-  try {
+// GET /api/cases
+// Retrieves cases with search, filtering, sorting, and pagination.
+// Query params:
+// - search: searches caseNumber, caseTitle, plaintiff, defendant
+// - court: exact court filter
+// - caseType: exact case type filter
+// - status: case status (Active, Pending, Adjourned, Disposed, Closed)
+// - assignedLawyer: filter by assigned lawyer ObjectId
+// - sortBy: caseTitle, caseNumber, createdAt, caseStatus
+// - order: 'asc' or 'desc' (default: 'desc')
+// - page: page number (default 1)
+// - limit: items per page (default 20, max 100)
+export async function GET(request)
+{
+  try
+  {
     await requireAuth(request);
     await connectDB();
 
@@ -40,7 +40,8 @@ export async function GET(request) {
 
     const filter = {};
 
-    if (search) {
+    if (search)
+    {
       const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       filter.$or = [
         { caseNumber: regex },
@@ -51,26 +52,33 @@ export async function GET(request) {
       ];
     }
 
-    if (court) {
+    if (court)
+    {
       filter.court = court;
     }
 
-    if (caseType) {
-      if (!CASE_TYPES.includes(caseType)) {
+    if (caseType)
+    {
+      if (!CASE_TYPES.includes(caseType))
+      {
         return errorResponse(`'${caseType}' is not a valid case type. Allowed: ${CASE_TYPES.join(', ')}`, 'VALIDATION_ERROR', 400);
       }
       filter.caseType = caseType;
     }
 
-    if (status) {
-      if (!CASE_STATUSES.includes(status)) {
+    if (status)
+    {
+      if (!CASE_STATUSES.includes(status))
+      {
         return errorResponse(`'${status}' is not a valid case status. Allowed: ${CASE_STATUSES.join(', ')}`, 'VALIDATION_ERROR', 400);
       }
       filter.caseStatus = status;
     }
 
-    if (assignedLawyer) {
-      if (!isValidObjectId(assignedLawyer)) {
+    if (assignedLawyer)
+    {
+      if (!isValidObjectId(assignedLawyer))
+      {
         return errorResponse(`Invalid lawyer ID filter: ${assignedLawyer}`, 'INVALID_IDENTIFIER', 400);
       }
       filter.assignedLawyer = assignedLawyer;
@@ -105,30 +113,36 @@ export async function GET(request) {
       },
       'Cases retrieved successfully'
     );
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }
 
-/**
- * POST /api/cases
- * Creates a new case record.
- * Validates unique caseNumber, assignedLawyer existence, and related judgments existence.
- * Prevents unauthorized assignment of cases to other lawyers.
- */
-export async function POST(request) {
-  try {
+// POST /api/cases
+// Creates a new case record.
+// Validates unique caseNumber, assignedLawyer existence, and related judgments existence.
+// Prevents unauthorized assignment of cases to other lawyers.
+export async function POST(request)
+{
+  try
+  {
     const authUser = await requireAuth(request);
 
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return errorResponse('Invalid JSON request body', 'INVALID_JSON', 400);
     }
 
     // Prevent mass assignment of protected fields on creation
-    if (body._id !== undefined || body.id !== undefined) {
+    if (body._id !== undefined || body.id !== undefined)
+    {
       return errorResponse("Modification of protected field 'id' is not permitted.", 'FORBIDDEN_FIELD', 400);
     }
 
@@ -146,30 +160,37 @@ export async function POST(request) {
     } = body;
 
     // Field validations
-    if (!caseNumber || typeof caseNumber !== 'string' || !caseNumber.trim()) {
+    if (!caseNumber || typeof caseNumber !== 'string' || !caseNumber.trim())
+    {
       return errorResponse('Case number is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!caseTitle || typeof caseTitle !== 'string' || !caseTitle.trim()) {
+    if (!caseTitle || typeof caseTitle !== 'string' || !caseTitle.trim())
+    {
       return errorResponse('Case title is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!court || typeof court !== 'string' || !court.trim()) {
+    if (!court || typeof court !== 'string' || !court.trim())
+    {
       return errorResponse('Court jurisdiction is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!plaintiff || typeof plaintiff !== 'string' || !plaintiff.trim()) {
+    if (!plaintiff || typeof plaintiff !== 'string' || !plaintiff.trim())
+    {
       return errorResponse('Plaintiff party name is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!defendant || typeof defendant !== 'string' || !defendant.trim()) {
+    if (!defendant || typeof defendant !== 'string' || !defendant.trim())
+    {
       return errorResponse('Defendant party name is required.', 'VALIDATION_ERROR', 400);
     }
 
     // Validate enums
     const finalCaseType = caseType?.trim() || 'Commercial Suit';
-    if (!CASE_TYPES.includes(finalCaseType)) {
+    if (!CASE_TYPES.includes(finalCaseType))
+    {
       return errorResponse(`'${finalCaseType}' is not a valid case type. Allowed: ${CASE_TYPES.join(', ')}`, 'VALIDATION_ERROR', 400);
     }
 
     const finalCaseStatus = caseStatus?.trim() || 'Active';
-    if (!CASE_STATUSES.includes(finalCaseStatus)) {
+    if (!CASE_STATUSES.includes(finalCaseStatus))
+    {
       return errorResponse(`'${finalCaseStatus}' is not a valid case status. Allowed: ${CASE_STATUSES.join(', ')}`, 'VALIDATION_ERROR', 400);
     }
 
@@ -178,47 +199,60 @@ export async function POST(request) {
     // Check unique caseNumber
     const normalizedCaseNumber = caseNumber.trim().toUpperCase();
     const existingCase = await Case.findOne({ caseNumber: normalizedCaseNumber }).exec();
-    if (existingCase) {
+    if (existingCase)
+    {
       return errorResponse(`Case with number ${normalizedCaseNumber} already exists.`, 'DUPLICATE_RESOURCE', 409);
     }
 
     // Verify assigned lawyer if provided
     let verifiedLawyer = null;
-    if (assignedLawyer) {
-      if (!isValidObjectId(assignedLawyer)) {
+    if (assignedLawyer)
+    {
+      if (!isValidObjectId(assignedLawyer))
+      {
         return errorResponse(`Invalid assigned lawyer ID: ${assignedLawyer}`, 'INVALID_IDENTIFIER', 400);
       }
       const lawyerDoc = await User.findById(assignedLawyer).exec();
-      if (!lawyerDoc) {
+      if (!lawyerDoc)
+      {
         return errorResponse(`Assigned lawyer with ID ${assignedLawyer} not found.`, 'INVALID_REFERENCE', 400);
       }
-      if (lawyerDoc.role !== 'Lawyer') {
+      if (lawyerDoc.role !== 'Lawyer')
+      {
         return errorResponse(`User ${lawyerDoc.fullName} does not hold the Lawyer role.`, 'INVALID_ROLE', 400);
       }
-      if (lawyerDoc.accountStatus === 'Suspended') {
+      if (lawyerDoc.accountStatus === 'Suspended')
+      {
         return errorResponse('Cannot assign case to a suspended practitioner.', 'ACCOUNT_SUSPENDED', 400);
       }
 
       // Role check: Lawyers cannot assign cases to other lawyers
-      if (authUser.role === 'Lawyer' && assignedLawyer.toString() !== authUser.id.toString()) {
+      if (authUser.role === 'Lawyer' && assignedLawyer.toString() !== authUser.id.toString())
+      {
         return errorResponse('Lawyers cannot assign cases to other practitioners.', 'FORBIDDEN', 403);
       }
       verifiedLawyer = assignedLawyer;
-    } else if (authUser.role === 'Lawyer') {
+    }
+    else if (authUser.role === 'Lawyer')
+    {
       verifiedLawyer = authUser.id;
     }
 
     // Verify related judgments if provided
     let verifiedJudgments = [];
-    if (Array.isArray(relatedJudgments) && relatedJudgments.length > 0) {
+    if (Array.isArray(relatedJudgments) && relatedJudgments.length > 0)
+    {
       const uniqueJudgments = [...new Set(relatedJudgments)];
-      for (const jId of uniqueJudgments) {
-        if (!isValidObjectId(jId)) {
+      for (const jId of uniqueJudgments)
+      {
+        if (!isValidObjectId(jId))
+        {
           return errorResponse(`Invalid related judgment ID: ${jId}`, 'INVALID_IDENTIFIER', 400);
         }
       }
       const foundJudgments = await Judgment.find({ _id: { $in: uniqueJudgments } }).select('_id').exec();
-      if (foundJudgments.length !== uniqueJudgments.length) {
+      if (foundJudgments.length !== uniqueJudgments.length)
+      {
         return errorResponse('One or more referenced related judgments do not exist.', 'INVALID_REFERENCE', 400);
       }
       verifiedJudgments = uniqueJudgments;
@@ -243,7 +277,9 @@ export async function POST(request) {
       .exec();
 
     return successResponse(sanitizeDocument(populated), 'Case created successfully', 201);
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

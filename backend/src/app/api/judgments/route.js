@@ -5,23 +5,23 @@ import { successResponse, paginatedResponse, errorResponse, handleApiError } fro
 import { isValidObjectId, sanitizeDocument } from '@/utils/dbUtils';
 import { JUDGMENT_CASE_TYPES, AI_ANALYSIS_STATUSES } from '@/utils/constants';
 
-/**
- * GET /api/judgments
- * Lists judgments with search, filters, pagination, and sorting.
- * Query parameters:
- * - search: text search across title, case number, court, or parties
- * - court: exact court filter
- * - caseType: exact case type filter
- * - aiAnalysisStatus: filter by AI status (Pending, Processing, Completed, Failed, OCR_Required)
- * - uploadedBy: filter by uploader user ID
- * - startDate / endDate: judgment date range
- * - sortBy: field to sort by (default: judgmentDate or createdAt)
- * - order: 'asc' or 'desc' (default: 'desc')
- * - page: page number (default 1)
- * - limit: items per page (default 20, max 100)
- */
-export async function GET(request) {
-  try {
+// GET /api/judgments
+// Lists judgments with search, filters, pagination, and sorting.
+// Query parameters:
+// - search: text search across title, case number, court, or parties
+// - court: exact court filter
+// - caseType: exact case type filter
+// - aiAnalysisStatus: filter by AI status (Pending, Processing, Completed, Failed, OCR_Required)
+// - uploadedBy: filter by uploader user ID
+// - startDate / endDate: judgment date range
+// - sortBy: field to sort by (default: judgmentDate or createdAt)
+// - order: 'asc' or 'desc' (default: 'desc')
+// - page: page number (default 1)
+// - limit: items per page (default 20, max 100)
+export async function GET(request)
+{
+  try
+  {
     await requireAuth(request);
     await connectDB();
 
@@ -42,7 +42,8 @@ export async function GET(request) {
     // Construct filter query
     const filter = {};
 
-    if (search) {
+    if (search)
+    {
       const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       filter.$or = [
         { judgmentTitle: regex },
@@ -54,42 +55,53 @@ export async function GET(request) {
       ];
     }
 
-    if (court) {
+    if (court)
+    {
       filter.court = court;
     }
 
-    if (caseType) {
+    if (caseType)
+    {
       filter.caseType = caseType;
     }
 
-    if (aiAnalysisStatus) {
+    if (aiAnalysisStatus)
+    {
       filter.aiAnalysisStatus = aiAnalysisStatus;
     }
 
-    if (uploadedBy) {
-      if (!isValidObjectId(uploadedBy)) {
+    if (uploadedBy)
+    {
+      if (!isValidObjectId(uploadedBy))
+      {
         return errorResponse(`Invalid uploader identifier format: ${uploadedBy}`, 'INVALID_IDENTIFIER', 400);
       }
       filter.uploadedBy = uploadedBy;
     }
 
-    if (startDate || endDate) {
+    if (startDate || endDate)
+    {
       filter.judgmentDate = {};
-      if (startDate) {
+      if (startDate)
+      {
         const start = new Date(startDate);
-        if (isNaN(start.getTime())) {
+        if (isNaN(start.getTime()))
+        {
           return errorResponse(`Invalid startDate format: ${startDate}`, 'VALIDATION_ERROR', 400);
         }
         filter.judgmentDate.$gte = start;
       }
-      if (endDate) {
+      if (endDate)
+      {
         const end = new Date(endDate);
-        if (isNaN(end.getTime())) {
+        if (isNaN(end.getTime()))
+        {
           return errorResponse(`Invalid endDate format: ${endDate}`, 'VALIDATION_ERROR', 400);
         }
         filter.judgmentDate.$lte = end;
       }
-      if (Object.keys(filter.judgmentDate).length === 0) {
+      if (Object.keys(filter.judgmentDate).length === 0)
+      {
         delete filter.judgmentDate;
       }
     }
@@ -126,38 +138,47 @@ export async function GET(request) {
       },
       'Judgments retrieved successfully'
     );
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }
 
-/**
- * POST /api/judgments
- * Creates a new judgment record.
- * Allowed for authenticated users (Lawyer, Court Official, Admin).
- */
-export async function POST(request) {
-  try {
+// POST /api/judgments
+// Creates a new judgment record.
+// Allowed for authenticated users (Lawyer, Court Official, Admin).
+export async function POST(request)
+{
+  try
+  {
     const authUser = await requireAuth(request);
 
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return errorResponse('Invalid JSON request body', 'INVALID_JSON', 400);
     }
 
     // Prevent mass assignment of protected fields on creation
-    if (body._id !== undefined || body.id !== undefined) {
+    if (body._id !== undefined || body.id !== undefined)
+    {
       return errorResponse("Modification of protected field 'id' is not permitted.", 'FORBIDDEN_FIELD', 400);
     }
-    if (body.uploadedBy !== undefined && String(body.uploadedBy) !== String(authUser.id)) {
+    if (body.uploadedBy !== undefined && String(body.uploadedBy) !== String(authUser.id))
+    {
       return errorResponse("Cannot set 'uploadedBy' to another user.", 'FORBIDDEN_FIELD', 400);
     }
-    if (body.aiAnalysisStatus !== undefined && body.aiAnalysisStatus !== 'Pending') {
+    if (body.aiAnalysisStatus !== undefined && body.aiAnalysisStatus !== 'Pending')
+    {
       return errorResponse("Initial AI analysis status must be 'Pending'.", 'FORBIDDEN_FIELD', 400);
     }
-    if (body.extractionStatus !== undefined && body.extractionStatus !== 'None') {
+    if (body.extractionStatus !== undefined && body.extractionStatus !== 'None')
+    {
       return errorResponse("Initial extraction status must be 'None'.", 'FORBIDDEN_FIELD', 400);
     }
 
@@ -178,33 +199,41 @@ export async function POST(request) {
     } = body;
 
     // Required fields validation
-    if (!judgmentTitle || typeof judgmentTitle !== 'string' || !judgmentTitle.trim()) {
+    if (!judgmentTitle || typeof judgmentTitle !== 'string' || !judgmentTitle.trim())
+    {
       return errorResponse('Judgment title is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!caseNumber || typeof caseNumber !== 'string' || !caseNumber.trim()) {
+    if (!caseNumber || typeof caseNumber !== 'string' || !caseNumber.trim())
+    {
       return errorResponse('Case number is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!court || typeof court !== 'string' || !court.trim()) {
+    if (!court || typeof court !== 'string' || !court.trim())
+    {
       return errorResponse('Court division is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!judgmentDate) {
+    if (!judgmentDate)
+    {
       return errorResponse('Judgment date is required.', 'VALIDATION_ERROR', 400);
     }
     const parsedDate = new Date(judgmentDate);
-    if (isNaN(parsedDate.getTime())) {
+    if (isNaN(parsedDate.getTime()))
+    {
       return errorResponse('Invalid judgment date format.', 'VALIDATION_ERROR', 400);
     }
 
-    if (!partiesInvolved || typeof partiesInvolved !== 'object') {
+    if (!partiesInvolved || typeof partiesInvolved !== 'object')
+    {
       return errorResponse('Parties involved object is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!partiesInvolved.petitioner?.trim() || !partiesInvolved.respondent?.trim()) {
+    if (!partiesInvolved.petitioner?.trim() || !partiesInvolved.respondent?.trim())
+    {
       return errorResponse('Both petitioner and respondent parties are required.', 'VALIDATION_ERROR', 400);
     }
 
     // Validate caseType if provided
     const finalCaseType = caseType?.trim() || 'Commercial Suit';
-    if (!JUDGMENT_CASE_TYPES.includes(finalCaseType)) {
+    if (!JUDGMENT_CASE_TYPES.includes(finalCaseType))
+    {
       return errorResponse(
         `'${finalCaseType}' is not a valid case type. Allowed: ${JUDGMENT_CASE_TYPES.join(', ')}`,
         'VALIDATION_ERROR',
@@ -216,15 +245,19 @@ export async function POST(request) {
 
     // Validate related judgments IDs if provided
     let verifiedRelatedJudgments = [];
-    if (Array.isArray(relatedJudgments) && relatedJudgments.length > 0) {
+    if (Array.isArray(relatedJudgments) && relatedJudgments.length > 0)
+    {
       const uniqueRelated = [...new Set(relatedJudgments)];
-      for (const relId of uniqueRelated) {
-        if (!isValidObjectId(relId)) {
+      for (const relId of uniqueRelated)
+      {
+        if (!isValidObjectId(relId))
+        {
           return errorResponse(`Invalid related judgment ID format: ${relId}`, 'INVALID_IDENTIFIER', 400);
         }
       }
       const existingRelated = await Judgment.find({ _id: { $in: uniqueRelated } }).select('_id').exec();
-      if (existingRelated.length !== uniqueRelated.length) {
+      if (existingRelated.length !== uniqueRelated.length)
+      {
         return errorResponse('One or more referenced related judgments do not exist.', 'INVALID_REFERENCE', 400);
       }
       verifiedRelatedJudgments = uniqueRelated;
@@ -268,7 +301,9 @@ export async function POST(request) {
       .exec();
 
     return successResponse(sanitizeDocument(populated), 'Judgment created successfully', 201);
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

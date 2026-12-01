@@ -1,8 +1,6 @@
 import mongoose from 'mongoose';
 
-/**
- * Page-level text extraction breakdown schema.
- */
+// Page-level text extraction breakdown schema
 const PageExtractionSchema = new mongoose.Schema(
   {
     pageNumber: { type: Number, required: true },
@@ -14,9 +12,7 @@ const PageExtractionSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Diagnostic metrics and quality assessment for PDF document extraction.
- */
+// Diagnostic metrics and quality assessment for PDF document extraction
 const ExtractionDiagnosticsSchema = new mongoose.Schema(
   {
     totalPages: { type: Number, default: 0 },
@@ -36,9 +32,7 @@ const ExtractionDiagnosticsSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Metadata for uploaded PDF files.
- */
+// Metadata for uploaded PDF files
 const DocumentMetadataSchema = new mongoose.Schema(
   {
     fileName: {
@@ -52,11 +46,11 @@ const DocumentMetadataSchema = new mongoose.Schema(
       default: '',
     },
     fileSize: {
-      type: Number, // in bytes
+      type: Number,
       default: 0,
     },
     fileSizeFormatted: {
-      type: String, // e.g., '1.8 MB'
+      type: String,
       trim: true,
       default: '',
     },
@@ -76,7 +70,7 @@ const DocumentMetadataSchema = new mongoose.Schema(
     storageKey: {
       type: String,
       trim: true,
-      default: '', // Relative storage path or S3/R2 object key
+      default: '',
     },
     storageType: {
       type: String,
@@ -87,9 +81,7 @@ const DocumentMetadataSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Parties involved in the litigation.
- */
+// Parties involved in the litigation
 const PartiesInvolvedSchema = new mongoose.Schema(
   {
     petitioner: {
@@ -116,9 +108,7 @@ const PartiesInvolvedSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Citation entry schema with verifiable source attribution.
- */
+// Citation entry schema with verifiable source attribution
 const CitationSchema = new mongoose.Schema(
   {
     caseName: { type: String, trim: true, default: '' },
@@ -127,8 +117,8 @@ const CitationSchema = new mongoose.Schema(
     year: { type: String, trim: true, default: '' },
     reporter: { type: String, trim: true, default: '' },
     volume: { type: String, trim: true, default: '' },
-    pageNumber: { type: Number, default: null }, // Reporter page or source page
-    sourcePage: { type: Number, default: null }, // Page in uploaded judgment document
+    pageNumber: { type: Number, default: null },
+    sourcePage: { type: Number, default: null },
     context: { type: String, trim: true, default: '' },
     sourceText: { type: String, trim: true, default: '' },
     verificationStatus: {
@@ -140,9 +130,7 @@ const CitationSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Statute / Act entry schema with section and source attribution.
- */
+// Statute / Act entry schema with section and source attribution
 const StatuteSchema = new mongoose.Schema(
   {
     act: { type: String, trim: true, default: '' },
@@ -163,9 +151,7 @@ const StatuteSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Structured Legal Point entry schema with source grounding and point-type distinction.
- */
+// Structured Legal Point entry schema with source grounding and point-type distinction
 const StructuredLegalPointSchema = new mongoose.Schema(
   {
     point: { type: String, trim: true, default: '' },
@@ -187,9 +173,7 @@ const StructuredLegalPointSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Detailed Case Arguments & Reasoning.
- */
+// Detailed Case Arguments & Reasoning
 const CaseAnalysisSchema = new mongoose.Schema(
   {
     plaintiffArguments: { type: [String], default: [] },
@@ -200,9 +184,7 @@ const CaseAnalysisSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Executive Summary breakdown.
- */
+// Executive Summary breakdown
 const ExecutiveSummarySchema = new mongoose.Schema(
   {
     conciseSummary: { type: String, trim: true, default: '' },
@@ -214,9 +196,7 @@ const ExecutiveSummarySchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Discovered Related Judgment entry with verifiable comparison.
- */
+// Discovered Related Judgment entry with verifiable comparison
 const RelatedJudgmentMatchSchema = new mongoose.Schema(
   {
     judgmentId: {
@@ -233,9 +213,7 @@ const RelatedJudgmentMatchSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Diagnostic metrics and token telemetry for AI analysis execution.
- */
+// Diagnostic metrics and token telemetry for AI analysis execution
 const AnalysisMetricsSchema = new mongoose.Schema(
   {
     durationMs: { type: Number, default: 0 },
@@ -250,9 +228,7 @@ const AnalysisMetricsSchema = new mongoose.Schema(
   { _id: false }
 );
 
-/**
- * Complete Structured AI Analysis Result.
- */
+// Complete Structured AI Analysis Result
 const AnalysisResultSchema = new mongoose.Schema(
   {
     executiveSummary: {
@@ -369,12 +345,12 @@ const JudgmentSchema = new mongoose.Schema(
     extractedText: {
       type: String,
       default: '',
-      select: false, // Omit in listings to conserve memory
+      select: false,
     },
     extractedPages: {
       type: [PageExtractionSchema],
       default: [],
-      select: false, // Omit in listings to conserve memory
+      select: false,
     },
     extractionDiagnostics: {
       type: ExtractionDiagnosticsSchema,

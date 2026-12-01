@@ -5,13 +5,15 @@ import { comparePassword, signToken, getAuthCookieOptions } from '@/utils/authUt
 import { sanitizeDocument } from '@/utils/dbUtils';
 import { checkRateLimit, getClientIp } from '@/utils/rateLimiter';
 
-export async function POST(request) {
+export async function POST(request)
+{
   // 1. Rate limiting (max 5 login attempts per minute per IP to prevent brute forcing)
   const clientIp = getClientIp(request);
   const isLocal = clientIp === '127.0.0.1' || clientIp === '::1' || clientIp === 'localhost';
   const maxAttempts = (process.env.NODE_ENV === 'production' && !isLocal) ? 5 : 200;
   const rateLimit = checkRateLimit(`login:${clientIp}`, maxAttempts, 60 * 1000);
-  if (!rateLimit.allowed) {
+  if (!rateLimit.allowed)
+  {
     return NextResponse.json(
       {
         success: false,
@@ -22,11 +24,15 @@ export async function POST(request) {
     );
   }
 
-  try {
+  try
+  {
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return NextResponse.json(
         { success: false, error: 'Invalid request body. Expected JSON.' },
         { status: 400 }
@@ -36,7 +42,8 @@ export async function POST(request) {
     const { email, password } = body;
 
     // 2. Validate input
-    if (!email || !password) {
+    if (!email || !password)
+    {
       return NextResponse.json(
         { success: false, error: 'Email and password are required.' },
         { status: 400 }
@@ -52,7 +59,8 @@ export async function POST(request) {
     const user = await User.findOne({ email: cleanEmail }).select('+passwordHash').exec();
 
     // Generic error message to prevent user enumeration
-    if (!user) {
+    if (!user)
+    {
       return NextResponse.json(
         { success: false, error: 'Invalid email address or password.' },
         { status: 401 }
@@ -60,7 +68,8 @@ export async function POST(request) {
     }
 
     // 5. Account status checks
-    if (user.accountStatus === 'Suspended') {
+    if (user.accountStatus === 'Suspended')
+    {
       return NextResponse.json(
         {
           success: false,
@@ -71,7 +80,8 @@ export async function POST(request) {
       );
     }
 
-    if (user.accountStatus === 'Pending') {
+    if (user.accountStatus === 'Pending')
+    {
       return NextResponse.json(
         {
           success: false,
@@ -84,7 +94,8 @@ export async function POST(request) {
 
     // 6. Verify password
     const isMatch = await comparePassword(password, user.passwordHash);
-    if (!isMatch) {
+    if (!isMatch)
+    {
       return NextResponse.json(
         { success: false, error: 'Invalid email address or password.' },
         { status: 401 }
@@ -115,7 +126,9 @@ export async function POST(request) {
     response.cookies.set(cookieOptions.name, token, cookieOptions);
 
     return response;
-  } catch (err) {
+  }
+  catch (err)
+  {
     console.error('Login error:', err);
     return NextResponse.json(
       {

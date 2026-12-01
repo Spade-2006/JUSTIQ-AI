@@ -5,13 +5,15 @@ import { hashPassword, signToken, getAuthCookieOptions } from '@/utils/authUtils
 import { sanitizeDocument } from '@/utils/dbUtils';
 import { checkRateLimit, getClientIp } from '@/utils/rateLimiter';
 
-export async function POST(request) {
+export async function POST(request)
+{
   // 1. Rate limiting (higher limit in development/test to support test suites)
   const clientIp = getClientIp(request);
   const isLocal = clientIp === '127.0.0.1' || clientIp === '::1' || clientIp === 'localhost';
   const maxAttempts = (process.env.NODE_ENV === 'production' && !isLocal) ? 10 : 200;
   const rateLimit = checkRateLimit(`reg:${clientIp}`, maxAttempts, 15 * 60 * 1000);
-  if (!rateLimit.allowed) {
+  if (!rateLimit.allowed)
+  {
     return NextResponse.json(
       {
         success: false,
@@ -22,11 +24,15 @@ export async function POST(request) {
     );
   }
 
-  try {
+  try
+  {
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return NextResponse.json(
         { success: false, error: 'Invalid request body. Expected JSON.' },
         { status: 400 }
@@ -37,14 +43,16 @@ export async function POST(request) {
     const fullName = body.fullName || body.name;
 
     // 2. Input validation
-    if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2) {
+    if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2)
+    {
       return NextResponse.json(
         { success: false, error: 'Full name is required (minimum 2 characters).' },
         { status: 400 }
       );
     }
 
-    if (!email || typeof email !== 'string') {
+    if (!email || typeof email !== 'string')
+    {
       return NextResponse.json(
         { success: false, error: 'Valid email address is required.' },
         { status: 400 }
@@ -53,14 +61,16 @@ export async function POST(request) {
 
     const cleanEmail = email.trim().toLowerCase();
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(cleanEmail)) {
+    if (!emailRegex.test(cleanEmail))
+    {
       return NextResponse.json(
         { success: false, error: 'Invalid email address format.' },
         { status: 400 }
       );
     }
 
-    if (!password || typeof password !== 'string' || password.length < 6) {
+    if (!password || typeof password !== 'string' || password.length < 6)
+    {
       return NextResponse.json(
         { success: false, error: 'Password is required and must be at least 6 characters long.' },
         { status: 400 }
@@ -72,7 +82,8 @@ export async function POST(request) {
 
     // 4. Duplicate email check
     const existingUser = await User.findOne({ email: cleanEmail }).exec();
-    if (existingUser) {
+    if (existingUser)
+    {
       return NextResponse.json(
         {
           success: false,
@@ -119,7 +130,9 @@ export async function POST(request) {
     response.cookies.set(cookieOptions.name, token, cookieOptions);
 
     return response;
-  } catch (err) {
+  }
+  catch (err)
+  {
     console.error('Registration error:', err);
     return NextResponse.json(
       {

@@ -4,14 +4,14 @@ import { requireRole } from '@/middleware/auth';
 import { successResponse, handleApiError } from '@/utils/apiResponse';
 import { sanitizeDocument } from '@/utils/dbUtils';
 
-/**
- * GET /api/admin/users
- * Administrative endpoint to list users and oversee account status and roles.
- * Protected strictly by requireRole('Admin').
- * Denies access (HTTP 403) to Lawyers and Court Officials.
- */
-export async function GET(request) {
-  try {
+// GET /api/admin/users
+// Administrative endpoint to list users and oversee account status and roles.
+// Protected strictly by requireRole('Admin').
+// Denies access (HTTP 403) to Lawyers and Court Officials.
+export async function GET(request)
+{
+  try
+  {
     await requireRole('Admin', request);
     await connectDB();
 
@@ -24,7 +24,9 @@ export async function GET(request) {
       users.map(sanitizeDocument),
       'User registry retrieved successfully'
     );
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

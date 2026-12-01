@@ -4,17 +4,18 @@ import { requireAuth, checkResourceOwnership } from '@/middleware/auth';
 import { successResponse, errorResponse, handleApiError } from '@/utils/apiResponse';
 import { isValidObjectId } from '@/utils/dbUtils';
 
-/**
- * GET /api/judgments/[id]/processing-status
- * Pollable or queryable endpoint for frontend to inspect real-time processing status
- * across extraction and AI analysis stages.
- */
-export async function GET(request, { params }) {
-  try {
+// GET /api/judgments/[id]/processing-status
+// Pollable or queryable endpoint for frontend to inspect real-time processing status
+// across extraction and AI analysis stages.
+export async function GET(request, { params })
+{
+  try
+  {
     const authUser = await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid judgment identifier: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
@@ -26,7 +27,8 @@ export async function GET(request, { params }) {
       )
       .exec();
 
-    if (!judgment) {
+    if (!judgment)
+    {
       return errorResponse('Judgment not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
@@ -35,7 +37,8 @@ export async function GET(request, { params }) {
       allowAdmin: true,
       allowCourtOfficial: true,
     });
-    if (!canAccess) {
+    if (!canAccess)
+    {
       return errorResponse(
         'Access denied. You do not have permission to view processing status for this judgment.',
         'FORBIDDEN',
@@ -69,7 +72,9 @@ export async function GET(request, { params }) {
     };
 
     return successResponse(payload, 'Processing status retrieved successfully');
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

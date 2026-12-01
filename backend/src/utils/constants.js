@@ -1,7 +1,5 @@
-/**
- * Centralized Domain Constants & Enums for JUSTIQ-AI
- * Matches Mongoose schemas in src/models
- */
+// Centralized Domain Constants & Enums for JUSTIQ-AI
+// Matches Mongoose schemas in src/models
 
 export const JUDGMENT_CASE_TYPES = [
   'Civil Suit',

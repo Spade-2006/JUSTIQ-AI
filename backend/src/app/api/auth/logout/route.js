@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getAuthCookieOptions } from '@/utils/authUtils';
 
-/**
- * POST /api/auth/logout
- * Securely clears the HTTP-only JWT authentication cookie using matching
- * domain, path, SameSite, and security attributes with Max-Age=0.
- */
-export async function POST() {
+// POST /api/auth/logout
+// Securely clears the HTTP-only JWT authentication cookie using matching
+// domain, path, SameSite, and security attributes with Max-Age=0.
+export async function POST()
+{
   const response = NextResponse.json(
     {
       success: true,

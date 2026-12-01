@@ -6,13 +6,13 @@ import { successResponse, paginatedResponse, errorResponse, handleApiError } fro
 import { isValidObjectId, sanitizeDocument } from '@/utils/dbUtils';
 import { HEARING_TYPES, HEARING_STATUSES } from '@/utils/constants';
 
-/**
- * GET /api/hearings
- * Retrieves hearing schedules with filtering by date, status, courtroom, court, and caseReference.
- * Sorts upcoming hearings chronologically.
- */
-export async function GET(request) {
-  try {
+// GET /api/hearings
+// Retrieves hearing schedules with filtering by date, status, courtroom, court, and caseReference.
+// Sorts upcoming hearings chronologically.
+export async function GET(request)
+{
+  try
+  {
     await requireAuth(request);
     await connectDB();
 
@@ -31,48 +31,61 @@ export async function GET(request) {
 
     const filter = {};
 
-    if (caseId) {
-      if (!isValidObjectId(caseId)) {
+    if (caseId)
+    {
+      if (!isValidObjectId(caseId))
+      {
         return errorResponse(`Invalid case ID format: ${caseId}`, 'INVALID_IDENTIFIER', 400);
       }
       filter.caseReference = caseId;
     }
 
-    if (status) {
-      if (!HEARING_STATUSES.includes(status)) {
+    if (status)
+    {
+      if (!HEARING_STATUSES.includes(status))
+      {
         return errorResponse(`'${status}' is not a valid hearing status. Allowed: ${HEARING_STATUSES.join(', ')}`, 'VALIDATION_ERROR', 400);
       }
       filter.status = status;
     }
 
-    if (courtroom) {
+    if (courtroom)
+    {
       filter.courtroom = courtroom;
     }
 
-    if (hearingType) {
-      if (!HEARING_TYPES.includes(hearingType)) {
+    if (hearingType)
+    {
+      if (!HEARING_TYPES.includes(hearingType))
+      {
         return errorResponse(`'${hearingType}' is not a valid hearing type. Allowed: ${HEARING_TYPES.join(', ')}`, 'VALIDATION_ERROR', 400);
       }
       filter.hearingType = hearingType;
     }
 
-    if (startDate || endDate) {
+    if (startDate || endDate)
+    {
       filter.hearingDate = {};
-      if (startDate) {
+      if (startDate)
+      {
         const start = new Date(startDate);
-        if (isNaN(start.getTime())) {
+        if (isNaN(start.getTime()))
+        {
           return errorResponse(`Invalid startDate format: ${startDate}`, 'VALIDATION_ERROR', 400);
         }
         filter.hearingDate.$gte = start;
       }
-      if (endDate) {
+      if (endDate)
+      {
         const end = new Date(endDate);
-        if (isNaN(end.getTime())) {
+        if (isNaN(end.getTime()))
+        {
           return errorResponse(`Invalid endDate format: ${endDate}`, 'VALIDATION_ERROR', 400);
         }
         filter.hearingDate.$lte = end;
       }
-      if (Object.keys(filter.hearingDate).length === 0) {
+      if (Object.keys(filter.hearingDate).length === 0)
+      {
         delete filter.hearingDate;
       }
     }
@@ -112,29 +125,35 @@ export async function GET(request) {
       },
       'Hearings retrieved successfully'
     );
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }
 
-/**
- * POST /api/hearings
- * Schedules a new hearing.
- * Validates existence of the referenced Case and enforces lawyer ownership.
- */
-export async function POST(request) {
-  try {
+// POST /api/hearings
+// Schedules a new hearing.
+// Validates existence of the referenced Case and enforces lawyer ownership.
+export async function POST(request)
+{
+  try
+  {
     const authUser = await requireAuth(request);
 
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return errorResponse('Invalid JSON request body', 'INVALID_JSON', 400);
     }
 
     // Prevent mass assignment of protected fields on creation
-    if (body._id !== undefined || body.id !== undefined) {
+    if (body._id !== undefined || body.id !== undefined)
+    {
       return errorResponse("Modification of protected field 'id' is not permitted.", 'FORBIDDEN_FIELD', 400);
     }
 
@@ -150,28 +169,34 @@ export async function POST(request) {
     } = body;
 
     // Field validations
-    if (!caseReference) {
+    if (!caseReference)
+    {
       return errorResponse('caseReference is required.', 'VALIDATION_ERROR', 400);
     }
-    if (!isValidObjectId(caseReference)) {
+    if (!isValidObjectId(caseReference))
+    {
       return errorResponse(`Invalid caseReference ID format: ${caseReference}`, 'INVALID_IDENTIFIER', 400);
     }
-    if (!hearingDate) {
+    if (!hearingDate)
+    {
       return errorResponse('hearingDate is required.', 'VALIDATION_ERROR', 400);
     }
     const parsedDate = new Date(hearingDate);
-    if (isNaN(parsedDate.getTime())) {
+    if (isNaN(parsedDate.getTime()))
+    {
       return errorResponse('Invalid hearingDate format.', 'VALIDATION_ERROR', 400);
     }
 
     // Validate enums if provided
     const finalHearingType = hearingType?.trim() || 'Final Arguments';
-    if (!HEARING_TYPES.includes(finalHearingType)) {
+    if (!HEARING_TYPES.includes(finalHearingType))
+    {
       return errorResponse(`'${finalHearingType}' is not a valid hearing type. Allowed: ${HEARING_TYPES.join(', ')}`, 'VALIDATION_ERROR', 400);
     }
 
     const finalStatus = status?.trim() || 'Upcoming';
-    if (!HEARING_STATUSES.includes(finalStatus)) {
+    if (!HEARING_STATUSES.includes(finalStatus))
+    {
       return errorResponse(`'${finalStatus}' is not a valid hearing status. Allowed: ${HEARING_STATUSES.join(', ')}`, 'VALIDATION_ERROR', 400);
     }
 
@@ -179,20 +204,25 @@ export async function POST(request) {
 
     // Verify referenced case exists
     const referencedCase = await Case.findById(caseReference).exec();
-    if (!referencedCase) {
+    if (!referencedCase)
+    {
       return errorResponse(`Referenced case ${caseReference} does not exist.`, 'INVALID_REFERENCE', 400);
     }
 
     // Ownership check: if assigned, only assigned lawyer, Court Official, or Admin can schedule
-    if (referencedCase.assignedLawyer) {
+    if (referencedCase.assignedLawyer)
+    {
       const canSchedule = checkResourceOwnership(authUser, referencedCase.assignedLawyer, {
         allowAdmin: true,
         allowCourtOfficial: true,
       });
-      if (!canSchedule) {
+      if (!canSchedule)
+      {
         return errorResponse('Access denied. You do not have permission to schedule hearings for this case.', 'FORBIDDEN', 403);
       }
-    } else if (authUser.role === 'Lawyer') {
+    }
+    else if (authUser.role === 'Lawyer')
+    {
       return errorResponse('Access denied. Lawyers can only schedule hearings for cases assigned to their chambers.', 'FORBIDDEN', 403);
     }
 
@@ -212,7 +242,9 @@ export async function POST(request) {
       .exec();
 
     return successResponse(sanitizeDocument(populated), 'Hearing scheduled successfully', 201);
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

@@ -4,18 +4,20 @@ import { connectDB } from '@/lib/db';
 import User from '@/models/User';
 import { sanitizeDocument } from '@/utils/dbUtils';
 
-/**
- * GET /api/auth/me
- * Retrieves current authenticated user profile.
- */
-export async function GET(request) {
-  try {
+// GET /api/auth/me
+// Retrieves current authenticated user profile.
+export async function GET(request)
+{
+  try
+  {
     const user = await requireAuth(request);
     return NextResponse.json({
       success: true,
       user,
     });
-  } catch (err) {
+  }
+  catch (err)
+  {
     return NextResponse.json(
       {
         success: false,
@@ -27,19 +29,22 @@ export async function GET(request) {
   }
 }
 
-/**
- * PATCH /api/auth/me
- * Updates current authenticated user profile details (fullName).
- * Note: Role and accountStatus cannot be self-elevated.
- */
-export async function PATCH(request) {
-  try {
+// PATCH /api/auth/me
+// Updates current authenticated user profile details (fullName).
+// Note: Role and accountStatus cannot be self-elevated.
+export async function PATCH(request)
+{
+  try
+  {
     const authUser = await requireAuth(request);
 
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return NextResponse.json(
         { success: false, error: 'Invalid request body. Expected JSON.' },
         { status: 400 }
@@ -48,7 +53,8 @@ export async function PATCH(request) {
 
     const { fullName } = body;
 
-    if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2) {
+    if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2)
+    {
       return NextResponse.json(
         { success: false, error: 'Full name must be at least 2 characters.' },
         { status: 400 }
@@ -67,7 +73,9 @@ export async function PATCH(request) {
       message: 'Profile updated successfully.',
       user: sanitizeDocument(updated),
     });
-  } catch (err) {
+  }
+  catch (err)
+  {
     console.error('Update profile error:', err);
     return NextResponse.json(
       {

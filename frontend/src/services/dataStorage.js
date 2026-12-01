@@ -1,8 +1,6 @@
-/**
- * Backend Data Service Integration Layer for JUSTIQ-AI
- * Replaces demo localStorage persistence with real backend API operations.
- * Preserves existing component contracts through transparent normalization.
- */
+// Backend Data Service Integration Layer for JUSTIQ-AI
+// Replaces demo localStorage persistence with real backend API operations.
+// Preserves existing component contracts through transparent normalization.
 
 import {
   judgmentsApi,
@@ -13,8 +11,12 @@ import {
 
 // ---------------- NORMALIZERS ----------------
 
-export function normalizeHearing(h) {
-  if (!h) return null;
+export function normalizeHearing(h)
+{
+  if (!h)
+  {
+    return null;
+  }
   const refCase = h.caseReference && typeof h.caseReference === 'object' ? h.caseReference : null;
   const caseId = refCase ? (refCase.id || refCase._id?.toString()) : (h.caseReference || h.caseId || '');
   const caseTitle = refCase ? (refCase.caseTitle || refCase.title) : (h.caseTitle || '');
@@ -43,8 +45,12 @@ export function normalizeHearing(h) {
   };
 }
 
-export function normalizeCase(c) {
-  if (!c) return null;
+export function normalizeCase(c)
+{
+  if (!c)
+  {
+    return null;
+  }
   const hearings = Array.isArray(c.hearings) ? c.hearings.map(normalizeHearing) : [];
   const nextUpcoming = hearings.find((h) => h.status === 'Upcoming') || hearings[0];
 
@@ -74,8 +80,12 @@ export function normalizeCase(c) {
   };
 }
 
-export function normalizeJudgment(j) {
-  if (!j) return null;
+export function normalizeJudgment(j)
+{
+  if (!j)
+  {
+    return null;
+  }
   const analysis = j.analysisResult || {};
   const exec = analysis.executiveSummary || {};
   const caseAnalysis = analysis.caseAnalysis || {};
@@ -147,20 +157,31 @@ export const DEFAULT_USER_PROFILE = {
   role: 'Advocate',
 };
 
-export function getUserProfile() {
-  try {
+export function getUserProfile()
+{
+  try
+  {
     const raw = localStorage.getItem('justiq_ui_profile');
-    if (raw) return JSON.parse(raw);
-  } catch {
+    if (raw)
+    {
+      return JSON.parse(raw);
+    }
+  }
+  catch
+  {
     // fallback
   }
   return DEFAULT_USER_PROFILE;
 }
 
-export function saveUserProfile(profile) {
-  try {
+export function saveUserProfile(profile)
+{
+  try
+  {
     localStorage.setItem('justiq_ui_profile', JSON.stringify(profile));
-  } catch {
+  }
+  catch
+  {
     // ignore
   }
   window.dispatchEvent(new Event('justiq_profile_updated'));
@@ -169,7 +190,8 @@ export function saveUserProfile(profile) {
 
 // ---------------- JUDGMENTS ASYNC CRUD ----------------
 
-export async function fetchJudgments(params = {}) {
+export async function fetchJudgments(params = {})
+{
   const res = await judgmentsApi.list(params);
   const items = Array.isArray(res.data) ? res.data : [];
   return {
@@ -180,12 +202,14 @@ export async function fetchJudgments(params = {}) {
   };
 }
 
-export async function fetchJudgmentById(id) {
+export async function fetchJudgmentById(id)
+{
   const raw = await judgmentsApi.get(id);
   return normalizeJudgment(raw);
 }
 
-export async function createJudgment(data) {
+export async function createJudgment(data)
+{
   const payload = {
     judgmentTitle: data.title || data.judgmentTitle,
     caseNumber: data.caseNumber || data.citation,
@@ -209,30 +233,63 @@ export async function createJudgment(data) {
   return normalizeJudgment(created);
 }
 
-export async function updateJudgment(id, data) {
+export async function updateJudgment(id, data)
+{
   const payload = {};
-  if (data.title || data.judgmentTitle) payload.judgmentTitle = data.title || data.judgmentTitle;
-  if (data.citation || data.caseNumber) payload.caseNumber = data.citation || data.caseNumber;
-  if (data.court) payload.court = data.court;
-  if (data.judge || data.bench) payload.judge = data.judge || data.bench;
-  if (data.caseType) payload.caseType = data.caseType;
-  if (data.summary !== undefined) payload.summary = data.summary;
-  if (data.parties || data.partiesInvolved) payload.partiesInvolved = data.parties || data.partiesInvolved;
-  if (data.legalPoints || data.keyPoints) payload.legalPoints = data.legalPoints || data.keyPoints;
-  if (data.citations) payload.citations = data.citations;
-  if (data.statutes || data.relevantStatutes) payload.statutes = data.statutes || data.relevantStatutes;
+  if (data.title || data.judgmentTitle)
+  {
+    payload.judgmentTitle = data.title || data.judgmentTitle;
+  }
+  if (data.citation || data.caseNumber)
+  {
+    payload.caseNumber = data.citation || data.caseNumber;
+  }
+  if (data.court)
+  {
+    payload.court = data.court;
+  }
+  if (data.judge || data.bench)
+  {
+    payload.judge = data.judge || data.bench;
+  }
+  if (data.caseType)
+  {
+    payload.caseType = data.caseType;
+  }
+  if (data.summary !== undefined)
+  {
+    payload.summary = data.summary;
+  }
+  if (data.parties || data.partiesInvolved)
+  {
+    payload.partiesInvolved = data.parties || data.partiesInvolved;
+  }
+  if (data.legalPoints || data.keyPoints)
+  {
+    payload.legalPoints = data.legalPoints || data.keyPoints;
+  }
+  if (data.citations)
+  {
+    payload.citations = data.citations;
+  }
+  if (data.statutes || data.relevantStatutes)
+  {
+    payload.statutes = data.statutes || data.relevantStatutes;
+  }
 
   const updated = await judgmentsApi.update(id, payload);
   return normalizeJudgment(updated);
 }
 
-export async function deleteJudgment(id) {
+export async function deleteJudgment(id)
+{
   return await judgmentsApi.delete(id);
 }
 
 // ---------------- CASES ASYNC CRUD ----------------
 
-export async function fetchCases(params = {}) {
+export async function fetchCases(params = {})
+{
   const res = await casesApi.list(params);
   const items = Array.isArray(res.data) ? res.data : [];
   return {
@@ -243,12 +300,14 @@ export async function fetchCases(params = {}) {
   };
 }
 
-export async function fetchCaseById(id) {
+export async function fetchCaseById(id)
+{
   const raw = await casesApi.get(id);
   return normalizeCase(raw);
 }
 
-export async function createCase(data) {
+export async function createCase(data)
+{
   const payload = {
     caseTitle: data.title || data.caseTitle,
     caseNumber: data.caseNumber,
@@ -264,28 +323,55 @@ export async function createCase(data) {
   return normalizeCase(created);
 }
 
-export async function updateCase(id, data) {
+export async function updateCase(id, data)
+{
   const payload = {};
-  if (data.title || data.caseTitle) payload.caseTitle = data.title || data.caseTitle;
-  if (data.court) payload.court = data.court;
-  if (data.caseType) payload.caseType = data.caseType;
-  if (data.petitioner || data.plaintiff) payload.plaintiff = data.petitioner || data.plaintiff;
-  if (data.respondent || data.defendant) payload.defendant = data.respondent || data.defendant;
-  if (data.status || data.caseStatus) payload.caseStatus = data.status || data.caseStatus;
-  if (data.description !== undefined) payload.description = data.description;
-  if (data.relatedJudgments) payload.relatedJudgments = data.relatedJudgments;
+  if (data.title || data.caseTitle)
+  {
+    payload.caseTitle = data.title || data.caseTitle;
+  }
+  if (data.court)
+  {
+    payload.court = data.court;
+  }
+  if (data.caseType)
+  {
+    payload.caseType = data.caseType;
+  }
+  if (data.petitioner || data.plaintiff)
+  {
+    payload.plaintiff = data.petitioner || data.plaintiff;
+  }
+  if (data.respondent || data.defendant)
+  {
+    payload.defendant = data.respondent || data.defendant;
+  }
+  if (data.status || data.caseStatus)
+  {
+    payload.caseStatus = data.status || data.caseStatus;
+  }
+  if (data.description !== undefined)
+  {
+    payload.description = data.description;
+  }
+  if (data.relatedJudgments)
+  {
+    payload.relatedJudgments = data.relatedJudgments;
+  }
 
   const updated = await casesApi.update(id, payload);
   return normalizeCase(updated);
 }
 
-export async function deleteCase(id) {
+export async function deleteCase(id)
+{
   return await casesApi.delete(id);
 }
 
 // ---------------- HEARINGS ASYNC CRUD ----------------
 
-export async function fetchHearings(params = {}) {
+export async function fetchHearings(params = {})
+{
   const res = await hearingsApi.list(params);
   const items = Array.isArray(res.data) ? res.data : [];
   return {
@@ -296,12 +382,14 @@ export async function fetchHearings(params = {}) {
   };
 }
 
-export async function fetchHearingById(id) {
+export async function fetchHearingById(id)
+{
   const raw = await hearingsApi.get(id);
   return normalizeHearing(raw);
 }
 
-export async function createHearing(data) {
+export async function createHearing(data)
+{
   const payload = {
     caseReference: data.caseId || data.caseReference,
     hearingDate: data.date || data.hearingDate,
@@ -316,29 +404,57 @@ export async function createHearing(data) {
   return normalizeHearing(created);
 }
 
-export async function updateHearing(id, data) {
+export async function updateHearing(id, data)
+{
   const payload = {};
-  if (data.date || data.hearingDate) payload.hearingDate = data.date || data.hearingDate;
-  if (data.time || data.hearingTime) payload.hearingTime = data.time || data.hearingTime;
-  if (data.courtRoom || data.courtroom) payload.courtroom = data.courtRoom || data.courtroom;
-  if (data.presidingJudge) payload.presidingJudge = data.presidingJudge;
-  if (data.purpose || data.hearingType) payload.hearingType = data.purpose || data.hearingType;
-  if (data.status) payload.status = data.status;
-  if (data.notes !== undefined) payload.notes = data.notes;
-  if (data.caseId || data.caseReference) payload.caseReference = data.caseId || data.caseReference;
+  if (data.date || data.hearingDate)
+  {
+    payload.hearingDate = data.date || data.hearingDate;
+  }
+  if (data.time || data.hearingTime)
+  {
+    payload.hearingTime = data.time || data.hearingTime;
+  }
+  if (data.courtRoom || data.courtroom)
+  {
+    payload.courtroom = data.courtRoom || data.courtroom;
+  }
+  if (data.presidingJudge)
+  {
+    payload.presidingJudge = data.presidingJudge;
+  }
+  if (data.purpose || data.hearingType)
+  {
+    payload.hearingType = data.purpose || data.hearingType;
+  }
+  if (data.status)
+  {
+    payload.status = data.status;
+  }
+  if (data.notes !== undefined)
+  {
+    payload.notes = data.notes;
+  }
+  if (data.caseId || data.caseReference)
+  {
+    payload.caseReference = data.caseId || data.caseReference;
+  }
 
   const updated = await hearingsApi.update(id, payload);
   return normalizeHearing(updated);
 }
 
-export async function deleteHearing(id) {
+export async function deleteHearing(id)
+{
   return await hearingsApi.delete(id);
 }
 
 // ---------------- DASHBOARD DYNAMIC METRICS ----------------
 
-export async function fetchDashboardMetrics() {
-  try {
+export async function fetchDashboardMetrics()
+{
+  try
+  {
     const raw = await dashboardApi.getStats();
     const summary = raw.summary || {};
     const recentJudgments = Array.isArray(raw.recentJudgments) ? raw.recentJudgments.map(normalizeJudgment) : [];
@@ -354,7 +470,9 @@ export async function fetchDashboardMetrics() {
       recentJudgments,
       upcomingHearingsList: upcomingSchedule,
     };
-  } catch (err) {
+  }
+  catch (err)
+  {
     console.error('Failed to load dashboard statistics from backend:', err);
     return {
       stats: { totalJudgments: 0, activeCases: 0, upcomingHearings: 0, completedSummaries: 0 },
@@ -364,42 +482,3 @@ export async function fetchDashboardMetrics() {
   }
 }
 
-// ---------------- SYNCHRONOUS FALLBACK SHIMS ----------------
-
-export function getJudgments() {
-  return [];
-}
-export function getJudgmentById() {
-  return null;
-}
-export function saveJudgment(judgment) {
-  return judgment;
-}
-
-export function getCases() {
-  return [];
-}
-export function getCaseById() {
-  return null;
-}
-export function saveCase(caseItem) {
-  return caseItem;
-}
-
-export function getHearings() {
-  return [];
-}
-export function getHearingById() {
-  return null;
-}
-export function saveHearing(hearing) {
-  return hearing;
-}
-
-export function getDashboardMetrics() {
-  return {
-    stats: { totalJudgments: 0, activeCases: 0, upcomingHearings: 0, completedSummaries: 0 },
-    recentJudgments: [],
-    upcomingHearingsList: [],
-  };
-}

@@ -16,34 +16,41 @@ import { extractTextFromPdf } from '@/services/pdfService';
 
 const MAX_FILE_SIZE = parseInt(process.env.MAX_UPLOAD_FILE_SIZE_BYTES, 10) || 25 * 1024 * 1024; // Default 25 MB
 
-function formatFileSize(bytes) {
-  if (!bytes || bytes <= 0) return '0 B';
-  if (bytes > 1024 * 1024) {
+function formatFileSize(bytes)
+{
+  if (!bytes || bytes <= 0)
+  {
+    return '0 B';
+  }
+  if (bytes > 1024 * 1024)
+  {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-/**
- * POST /api/judgments/[id]/upload
- * Uploads a genuine PDF document for a judgment, stores it securely, extracts page-delimited text,
- * performs duplicate detection, and updates document processing metadata in MongoDB.
- */
-export async function POST(request, { params }) {
+// POST /api/judgments/[id]/upload
+// Uploads a genuine PDF document for a judgment, stores it securely, extracts page-delimited text,
+// performs duplicate detection, and updates document processing metadata in MongoDB.
+export async function POST(request, { params })
+{
   let storageResult = null;
 
-  try {
+  try
+  {
     const authUser = await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid judgment identifier: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
     await connectDB();
 
     const judgment = await Judgment.findById(id).exec();
-    if (!judgment) {
+    if (!judgment)
+    {
       return errorResponse('Judgment record not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
@@ -52,7 +59,8 @@ export async function POST(request, { params }) {
       allowAdmin: true,
       allowCourtOfficial: true,
     });
-    if (!canUpload) {
+    if (!canUpload)
+    {
       return errorResponse(
         'Access denied. You do not have permission to upload documents for this judgment.',
         'FORBIDDEN',
@@ -62,9 +70,12 @@ export async function POST(request, { params }) {
 
     // Parse multipart form-data
     let formData;
-    try {
+    try
+    {
       formData = await request.formData();
-    } catch {
+    }
+    catch
+    {
       return errorResponse(
         'Request must be multipart/form-data containing a "file" field.',
         'INVALID_FORM_DATA',
@@ -73,14 +84,16 @@ export async function POST(request, { params }) {
     }
 
     const file = formData.get('file');
-    if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function') {
+    if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function')
+    {
       return errorResponse('Missing PDF file. Please attach a file under key "file".', 'FILE_REQUIRED', 400);
     }
 
     const originalName = file.name || 'document.pdf';
 
     // 1. Validate file extension
-    if (!validatePdfExtension(originalName)) {
+    if (!validatePdfExtension(originalName))
+    {
       return errorResponse(
         'Invalid file extension. Only .pdf documents are accepted.',
         'INVALID_FILE_EXTENSION',
@@ -89,7 +102,8 @@ export async function POST(request, { params }) {
     }
 
     // 2. Validate declared MIME type
-    if (file.type && file.type !== 'application/pdf') {
+    if (file.type && file.type !== 'application/pdf')
+    {
       return errorResponse('Only PDF files (application/pdf) are permitted.', 'INVALID_FILE_TYPE', 400);
     }
 
@@ -97,11 +111,13 @@ export async function POST(request, { params }) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    if (buffer.length === 0) {
+    if (buffer.length === 0)
+    {
       return errorResponse('Uploaded PDF file is empty (0 bytes).', 'EMPTY_FILE', 400);
     }
 
-    if (buffer.length > MAX_FILE_SIZE) {
+    if (buffer.length > MAX_FILE_SIZE)
+    {
       return errorResponse(
         `File size exceeds maximum allowed limit of ${(MAX_FILE_SIZE / (1024 * 1024)).toFixed(0)}MB (Received: ${(buffer.length / (1024 * 1024)).toFixed(2)} MB).`,
         'FILE_TOO_LARGE',
@@ -110,7 +126,8 @@ export async function POST(request, { params }) {
     }
 
     // 4. Validate genuine PDF magic byte signature (%PDF-)
-    if (!validatePdfSignature(buffer)) {
+    if (!validatePdfSignature(buffer))
+    {
       return errorResponse(
         'Invalid file signature. File header does not match genuine PDF magic bytes (%PDF-).',
         'INVALID_PDF_SIGNATURE',
@@ -122,11 +139,10 @@ export async function POST(request, { params }) {
     const checksum = calculateChecksum(buffer);
 
     // Scenario A: Identical file already uploaded on THIS judgment
-    if (
-      judgment.documentMetadata?.sha256Checksum === checksum &&
+    if (judgment.documentMetadata?.sha256Checksum === checksum &&
       judgment.extractionStatus !== 'Failed' &&
-      judgment.extractionStatus !== 'None'
-    ) {
+      judgment.extractionStatus !== 'None')
+    {
       return successResponse(
         {
           id: judgment._id.toString(),
@@ -155,14 +171,16 @@ export async function POST(request, { params }) {
       .select('_id caseNumber judgmentTitle uploadedBy')
       .exec();
 
-    if (existingDuplicate) {
+    if (existingDuplicate)
+    {
       // Only expose reference if the current user has access to that document
       const canAccessOther = checkResourceOwnership(authUser, existingDuplicate.uploadedBy, {
         allowAdmin: true,
         allowCourtOfficial: true,
       });
 
-      if (canAccessOther) {
+      if (canAccessOther)
+      {
         duplicateReference = {
           matchingJudgmentId: existingDuplicate._id.toString(),
           caseNumber: existingDuplicate.caseNumber,
@@ -180,9 +198,12 @@ export async function POST(request, { params }) {
 
     // 7. Extract page-delimited text from PDF
     let extractionResult;
-    try {
+    try
+    {
       extractionResult = await extractTextFromPdf(buffer);
-    } catch (extractErr) {
+    }
+    catch (extractErr)
+    {
       // Record failed extraction status in MongoDB
       judgment.documentMetadata = {
         fileName: storageResult.fileName,
@@ -235,29 +256,37 @@ export async function POST(request, { params }) {
     judgment.extractedAt = new Date();
 
     // Map AI analysis status according to extraction outcome
-    if (extractionResult.extractionStatus === 'OCR_Required') {
+    if (extractionResult.extractionStatus === 'OCR_Required')
+    {
       judgment.aiAnalysisStatus = 'OCR_Required';
       judgment.analysisError =
         'Document is scanned or image-only. Optical Character Recognition (OCR) is required before AI analysis can run.';
-    } else if (extractionResult.extractionStatus === 'Empty') {
+    }
+    else if (extractionResult.extractionStatus === 'Empty')
+    {
       judgment.aiAnalysisStatus = 'Failed';
       judgment.analysisError = 'Document contains no extractable text or is empty.';
-    } else {
+    }
+    else
+    {
       judgment.aiAnalysisStatus = 'Pending';
       judgment.analysisError = '';
     }
 
     // Persist to database atomically with optimistic concurrency handling
-    try {
+    try
+    {
       await judgment.save();
-    } catch (saveErr) {
-      if (saveErr.name === 'VersionError') {
+    }
+    catch (saveErr)
+    {
+      if (saveErr.name === 'VersionError')
+      {
         // Parallel concurrent request updated the document. Re-check if identical document was persisted.
         const freshJudgment = await Judgment.findById(id).exec();
-        if (
-          freshJudgment &&
-          freshJudgment.documentMetadata?.sha256Checksum === storageResult.sha256Checksum
-        ) {
+        if (freshJudgment &&
+          freshJudgment.documentMetadata?.sha256Checksum === storageResult.sha256Checksum)
+        {
           return successResponse(
             {
               id: freshJudgment._id.toString(),
@@ -282,10 +311,14 @@ export async function POST(request, { params }) {
     }
 
     // Clean up previous storage file if replacing an older upload
-    if (previousStorageKey && previousStorageKey !== storageResult.storageKey) {
-      try {
+    if (previousStorageKey && previousStorageKey !== storageResult.storageKey)
+    {
+      try
+      {
         await deleteDocument(previousStorageKey);
-      } catch (cleanErr) {
+      }
+      catch (cleanErr)
+      {
         console.warn(`[upload] Failed to clean up replaced file ${previousStorageKey}:`, cleanErr.message);
       }
     }
@@ -310,12 +343,18 @@ export async function POST(request, { params }) {
     };
 
     return successResponse(responsePayload, 'PDF uploaded and processed successfully', 201);
-  } catch (err) {
+  }
+  catch (err)
+  {
     // ATOMIC CLEANUP: If database save failed after file was written to disk, clean up the orphaned file
-    if (storageResult?.storageKey) {
-      try {
+    if (storageResult?.storageKey)
+    {
+      try
+      {
         await deleteDocument(storageResult.storageKey);
-      } catch (cleanupErr) {
+      }
+      catch (cleanupErr)
+      {
         console.warn(`[upload] Failed to clean up orphaned file ${storageResult.storageKey}:`, cleanupErr.message);
       }
     }
@@ -323,23 +362,25 @@ export async function POST(request, { params }) {
   }
 }
 
-/**
- * GET /api/judgments/[id]/upload
- * Securely streams or retrieves the stored PDF file for an authorized user.
- */
-export async function GET(request, { params }) {
-  try {
+// GET /api/judgments/[id]/upload
+// Securely streams or retrieves the stored PDF file for an authorized user.
+export async function GET(request, { params })
+{
+  try
+  {
     const authUser = await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid judgment identifier: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
     await connectDB();
 
     const judgment = await Judgment.findById(id).select('uploadedBy documentMetadata').exec();
-    if (!judgment) {
+    if (!judgment)
+    {
       return errorResponse('Judgment record not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
@@ -348,7 +389,8 @@ export async function GET(request, { params }) {
       allowAdmin: true,
       allowCourtOfficial: true,
     });
-    if (!canAccess) {
+    if (!canAccess)
+    {
       return errorResponse(
         'Access denied. You do not have permission to view or download this document.',
         'FORBIDDEN',
@@ -356,7 +398,8 @@ export async function GET(request, { params }) {
       );
     }
 
-    if (!judgment.documentMetadata?.storageKey) {
+    if (!judgment.documentMetadata?.storageKey)
+    {
       return errorResponse('No document has been uploaded for this judgment.', 'DOCUMENT_NOT_FOUND', 404);
     }
 
@@ -371,7 +414,9 @@ export async function GET(request, { params }) {
         'Content-Disposition': `inline; filename="${fileName.replace(/"/g, '')}"`,
       },
     });
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }

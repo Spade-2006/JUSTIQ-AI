@@ -5,21 +5,22 @@ import User from '@/models/User';
 import { comparePassword, hashPassword } from '@/utils/authUtils';
 import { checkRateLimit, getClientIp } from '@/utils/rateLimiter';
 
-/**
- * PATCH /api/auth/change-password
- * Allows an authenticated user to change their account password.
- * Enforces verification of the current password, validates new password strength,
- * and applies rate-limiting to prevent brute force attacks on current password.
- */
-export async function PATCH(request) {
-  try {
+// PATCH /api/auth/change-password
+// Allows an authenticated user to change their account password.
+// Enforces verification of the current password, validates new password strength,
+// and applies rate-limiting to prevent brute force attacks on current password.
+export async function PATCH(request)
+{
+  try
+  {
     const authUser = await requireAuth(request);
 
     // Rate limiting: max 5 password change attempts per 15 minutes per user/IP
     const clientIp = getClientIp(request);
     const maxAttempts = process.env.NODE_ENV === 'production' ? 5 : 50;
     const rateLimit = checkRateLimit(`pwd:${clientIp}:${authUser.id}`, maxAttempts, 15 * 60 * 1000);
-    if (!rateLimit.allowed) {
+    if (!rateLimit.allowed)
+    {
       return NextResponse.json(
         {
           success: false,
@@ -35,9 +36,12 @@ export async function PATCH(request) {
     }
 
     let body;
-    try {
+    try
+    {
       body = await request.json();
-    } catch {
+    }
+    catch
+    {
       return NextResponse.json(
         { success: false, error: 'Invalid request body. Expected JSON.' },
         { status: 400 }
@@ -47,21 +51,24 @@ export async function PATCH(request) {
     const { currentPassword, newPassword } = body;
 
     // Input validation
-    if (!currentPassword || typeof currentPassword !== 'string') {
+    if (!currentPassword || typeof currentPassword !== 'string')
+    {
       return NextResponse.json(
         { success: false, error: 'Current password is required.' },
         { status: 400 }
       );
     }
 
-    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6)
+    {
       return NextResponse.json(
         { success: false, error: 'New password must be at least 6 characters long.' },
         { status: 400 }
       );
     }
 
-    if (currentPassword === newPassword) {
+    if (currentPassword === newPassword)
+    {
       return NextResponse.json(
         { success: false, error: 'New password cannot be the same as the current password.' },
         { status: 400 }
@@ -72,7 +79,8 @@ export async function PATCH(request) {
 
     // Fetch user with passwordHash included explicitly
     const user = await User.findById(authUser.id).select('+passwordHash').exec();
-    if (!user) {
+    if (!user)
+    {
       return NextResponse.json(
         { success: false, error: 'User record not found.' },
         { status: 404 }
@@ -81,7 +89,8 @@ export async function PATCH(request) {
 
     // Verify current password
     const isMatch = await comparePassword(currentPassword, user.passwordHash);
-    if (!isMatch) {
+    if (!isMatch)
+    {
       return NextResponse.json(
         { success: false, error: 'Current password does not match.' },
         { status: 401 }
@@ -97,7 +106,9 @@ export async function PATCH(request) {
       success: true,
       message: 'Password changed successfully.',
     });
-  } catch (err) {
+  }
+  catch (err)
+  {
     console.error('Change password error:', err);
     return NextResponse.json(
       {

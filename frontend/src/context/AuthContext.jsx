@@ -3,29 +3,29 @@ import { authApi } from '../services/apiClient';
 
 const AuthContext = createContext(null);
 
+function formatUser(apiUser) {
+  if (!apiUser) return null;
+  return {
+    id: apiUser.id,
+    name: apiUser.fullName || apiUser.name,
+    email: apiUser.email,
+    role: apiUser.role,
+    accountStatus: apiUser.accountStatus || 'Active',
+    barNumber: apiUser.barNumber || 'D/1482/2012',
+    barAssociation: apiUser.barAssociation || 'Tis Hazari District Court Bar Association',
+    primaryPractice: apiUser.primaryPractice || 'Civil & Commercial Litigation',
+    phone: apiUser.phone || '+91 98102 34567',
+  };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check current session on mount via /api/auth/me
   const refreshUser = useCallback(async () => {
     try {
       const activeUser = await authApi.me();
-      if (activeUser) {
-        setUser({
-          id: activeUser.id,
-          name: activeUser.fullName || activeUser.name,
-          email: activeUser.email,
-          role: activeUser.role,
-          accountStatus: activeUser.accountStatus,
-          barNumber: 'D/1482/2012', // Profile presentation defaults
-          barAssociation: 'Tis Hazari District Court Bar Association',
-          primaryPractice: 'Civil & Commercial Litigation',
-          phone: '+91 98102 34567',
-        });
-      } else {
-        setUser(null);
-      }
+      setUser(formatUser(activeUser));
     } catch {
       setUser(null);
     } finally {
@@ -35,45 +35,20 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     refreshUser();
-
-    // Listen for unauthorized events to clear session
-    const handleUnauthorized = () => {
-      setUser(null);
-    };
-
+    const handleUnauthorized = () => setUser(null);
     window.addEventListener('justiq_unauthorized', handleUnauthorized);
-    return () => {
-      window.removeEventListener('justiq_unauthorized', handleUnauthorized);
-    };
+    return () => window.removeEventListener('justiq_unauthorized', handleUnauthorized);
   }, [refreshUser]);
 
   const login = async (email, password) => {
     const loggedInUser = await authApi.login({ email, password });
-    setUser({
-      id: loggedInUser.id,
-      name: loggedInUser.fullName || loggedInUser.name,
-      email: loggedInUser.email,
-      role: loggedInUser.role,
-      barNumber: 'D/1482/2012',
-      barAssociation: 'Tis Hazari District Court Bar Association',
-      primaryPractice: 'Civil & Commercial Litigation',
-      phone: '+91 98102 34567',
-    });
+    setUser(formatUser(loggedInUser));
     return loggedInUser;
   };
 
   const register = async (fullName, email, password) => {
     const newUser = await authApi.register({ fullName, email, password });
-    setUser({
-      id: newUser.id,
-      name: newUser.fullName || newUser.name,
-      email: newUser.email,
-      role: newUser.role,
-      barNumber: 'D/2026/BAR',
-      barAssociation: 'Tis Hazari District Court Bar Association',
-      primaryPractice: 'Commercial Litigation',
-      phone: '+91 98102 34567',
-    });
+    setUser(formatUser(newUser));
     return newUser;
   };
 

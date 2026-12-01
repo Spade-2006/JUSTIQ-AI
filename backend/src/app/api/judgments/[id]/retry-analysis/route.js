@@ -5,23 +5,25 @@ import { successResponse, errorResponse, handleApiError } from '@/utils/apiRespo
 import { isValidObjectId, sanitizeDocument } from '@/utils/dbUtils';
 import { runAnalysisPipeline } from '@/services/analysisService';
 
-/**
- * POST /api/judgments/[id]/retry-analysis
- * Retries AI analysis for a failed or interrupted judgment document.
- */
-export async function POST(request, { params }) {
-  try {
+// POST /api/judgments/[id]/retry-analysis
+// Retries AI analysis for a failed or interrupted judgment document.
+export async function POST(request, { params })
+{
+  try
+  {
     const authUser = await requireAuth(request);
     const { id } = await params;
 
-    if (!isValidObjectId(id)) {
+    if (!isValidObjectId(id))
+    {
       return errorResponse(`Invalid judgment identifier: ${id}`, 'INVALID_IDENTIFIER', 400);
     }
 
     await connectDB();
 
     const judgment = await Judgment.findById(id).exec();
-    if (!judgment) {
+    if (!judgment)
+    {
       return errorResponse('Judgment not found', 'RESOURCE_NOT_FOUND', 404);
     }
 
@@ -30,7 +32,8 @@ export async function POST(request, { params }) {
       allowAdmin: true,
       allowCourtOfficial: true,
     });
-    if (!canRetry) {
+    if (!canRetry)
+    {
       return errorResponse('Access denied. You do not have permission to retry analysis on this judgment.', 'FORBIDDEN', 403);
     }
 
@@ -46,7 +49,9 @@ export async function POST(request, { params }) {
       sanitizeDocument(updated),
       'Analysis retried and completed successfully'
     );
-  } catch (err) {
+  }
+  catch (err)
+  {
     return handleApiError(err);
   }
 }
