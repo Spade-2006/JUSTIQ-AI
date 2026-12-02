@@ -100,10 +100,10 @@ export function CaseDetails() {
 
   if (loading) {
     return (
-      <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
-        <Loader2 className="w-8 h-8 mx-auto text-[#A48658] animate-spin" />
-        <h2 className="text-base font-semibold text-[#252A29]">Loading Case Docket...</h2>
-        <p className="text-xs text-[#747A62]">
+      <div className="max-w-md mx-auto my-12 p-8 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[8px] text-center space-y-3 shadow-xs">
+        <Loader2 className="w-8 h-8 mx-auto text-[var(--accent)] animate-spin" />
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">Loading Case Docket...</h2>
+        <p className="text-xs text-[var(--text-secondary)]">
           Retrieving court matters, cause list listings, and associated precedents.
         </p>
       </div>
@@ -112,15 +112,15 @@ export function CaseDetails() {
 
   if (!caseRecord || error) {
     return (
-      <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
-        <AlertCircle className="w-8 h-8 mx-auto text-[#713F42]" />
-        <h2 className="text-base font-semibold text-[#252A29]">Case Record Not Found</h2>
-        <p className="text-xs text-[#747A62]">
+      <div className="max-w-md mx-auto my-12 p-8 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[8px] text-center space-y-3 shadow-xs">
+        <AlertCircle className="w-8 h-8 mx-auto text-[var(--danger)]" />
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">Case Record Not Found</h2>
+        <p className="text-xs text-[var(--text-secondary)]">
           {error || 'The requested case file does not exist or has been deleted from your workspace.'}
         </p>
         <Link
           to="/cases"
-          className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837]"
+          className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]"
         >
           <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Return to Docket
         </Link>
@@ -226,10 +226,10 @@ export function CaseDetails() {
   return (
     <div className="space-y-6">
       {/* Top Navigation & Action Controls */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#DEDAD0]">
+      <div className="flex items-center justify-between pb-3 border-b border-[var(--border-default)]">
         <Link
           to="/cases"
-          className="inline-flex items-center text-xs font-medium text-[#747A62] hover:text-[#252A29] transition-colors"
+          className="inline-flex items-center text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back to Docket
         </Link>
@@ -240,26 +240,26 @@ export function CaseDetails() {
             onClick={handleToggleBookmark}
             className={`inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors ${
               isSaved
-                ? 'bg-[#A48658]/15 text-[#685333] border-[#A48658]/50 font-semibold'
-                : 'bg-[#FFFFFF] text-[#252A29] border-[#DEDAD0] hover:bg-[#F4F2EC]'
+                ? 'bg-[var(--accent)]/15 text-[var(--accent-text)] border-[var(--accent)]/50 font-semibold'
+                : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <Bookmark className={`w-3.5 h-3.5 mr-1.5 ${isSaved ? 'fill-current text-[#A48658]' : ''}`} />
+            <Bookmark className={`w-3.5 h-3.5 mr-1.5 ${isSaved ? 'fill-current text-[var(--accent)]' : ''}`} />
             {isSaved ? 'Bookmarked' : 'Save'}
           </button>
 
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[#FFFFFF] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
           >
             {copyFeedback ? (
               <>
-                <Check className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" /> Link Copied
+                <Check className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" /> Link Copied
               </>
             ) : (
               <>
-                <Share2 className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" /> Share
+                <Share2 className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" /> Share
               </>
             )}
           </button>
@@ -275,75 +275,75 @@ export function CaseDetails() {
               setEditDescription(caseRecord.description || '');
               setShowEditCaseModal(true);
             }}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[#FFFFFF] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
           >
-            <Edit2 className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" /> Edit Docket
+            <Edit2 className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" /> Edit Docket
           </button>
 
           <button
             type="button"
             onClick={() => setShowAddHearingModal(true)}
-            className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-2xs"
+            className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] shadow-2xs"
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" /> Schedule Hearing
+            <Plus className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" /> Schedule Hearing
           </button>
 
           <button
             type="button"
             onClick={handleDelete}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border border-[#713F42]/30 text-[#713F42] bg-[#713F42]/10 hover:bg-[#713F42]/20"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border border-[var(--danger)]/30 text-[var(--danger)] bg-[var(--danger)]/10 hover:bg-[var(--danger)]/20"
             title="Delete this case record"
           >
-            <Trash2 className="w-3.5 h-3.5 mr-1.5 text-[#713F42]" /> Delete
+            <Trash2 className="w-3.5 h-3.5 mr-1.5 text-[var(--danger)]" /> Delete
           </button>
         </div>
       </div>
 
       {/* Case Header & Overview Card */}
-      <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-6 space-y-4 shadow-2xs">
+      <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-6 space-y-4 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="space-y-1.5 flex-1">
             <div className="flex items-center space-x-2.5 flex-wrap gap-y-1">
-              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-[4px] bg-[#F4F2EC] text-[#A48658] border border-[#DEDAD0]">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-[4px] bg-[var(--bg-subtle)] text-[var(--accent)] border border-[var(--border-default)]">
                 {caseRecord.caseNumber}
               </span>
               <StatusBadge status={caseRecord.status} />
-              <span className="text-xs text-[#747A62] font-medium flex items-center">
+              <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center">
                 <Scale className="w-3 h-3 mr-1" />
                 {caseRecord.court}
               </span>
             </div>
 
-            <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#252A29] tracking-tight pt-1">
+            <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight pt-1">
               {caseRecord.title}
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#252A29]/80 pt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--text-primary)]/80 pt-1 leading-relaxed">
               {caseRecord.description}
             </p>
           </div>
         </div>
 
         {/* Parties Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4 border-t border-[#DEDAD0] text-xs">
-          <div className="p-3.5 bg-[#F4F2EC]/60 rounded-[6px] border border-[#DEDAD0]">
-            <span className="text-[#747A62] block text-[10px] uppercase tracking-wider font-semibold font-mono">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4 border-t border-[var(--border-default)] text-xs">
+          <div className="p-3.5 bg-[var(--bg-subtle)]/60 rounded-[6px] border border-[var(--border-default)]">
+            <span className="text-[var(--text-secondary)] block text-[10px] uppercase tracking-wider font-semibold font-mono">
               Petitioner / Plaintiff (Represented)
             </span>
-            <span className="font-bold text-sm text-[#252A29] block mt-0.5 font-editorial">
+            <span className="font-bold text-sm text-[var(--text-primary)] block mt-0.5 font-editorial">
               {caseRecord.petitioner}
             </span>
-            <span className="text-[10px] text-[#747A62] block mt-0.5">Appearing Counsel: Chambers Representation</span>
+            <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">Appearing Counsel: Chambers Representation</span>
           </div>
 
-          <div className="p-3.5 bg-[#F4F2EC]/60 rounded-[6px] border border-[#DEDAD0]">
-            <span className="text-[#747A62] block text-[10px] uppercase tracking-wider font-semibold font-mono">
+          <div className="p-3.5 bg-[var(--bg-subtle)]/60 rounded-[6px] border border-[var(--border-default)]">
+            <span className="text-[var(--text-secondary)] block text-[10px] uppercase tracking-wider font-semibold font-mono">
               Respondent / Defendant (Opposite)
             </span>
-            <span className="font-bold text-sm text-[#252A29] block mt-0.5 font-editorial">
+            <span className="font-bold text-sm text-[var(--text-primary)] block mt-0.5 font-editorial">
               {caseRecord.respondent}
             </span>
-            <span className="text-[10px] text-[#747A62] block mt-0.5">Opposite Party</span>
+            <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">Opposite Party</span>
           </div>
         </div>
       </div>
@@ -353,11 +353,11 @@ export function CaseDetails() {
         {/* Left Column (2 Cols): Hearing Schedule & Timeline */}
         <div className="lg:col-span-2 space-y-6">
           {/* Upcoming Hearing Banner Card */}
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-5 space-y-3.5 shadow-2xs">
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#DEDAD0]">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-5 space-y-3.5 shadow-2xs">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-default)]">
               <div className="flex items-center space-x-2">
-                <Calendar className="w-4 h-4 text-[#713F42]" />
-                <h3 className="font-editorial text-sm font-bold text-[#252A29] uppercase tracking-wide">
+                <Calendar className="w-4 h-4 text-[var(--danger)]" />
+                <h3 className="font-editorial text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                   Upcoming Hearing Listing
                 </h3>
               </div>
@@ -365,30 +365,30 @@ export function CaseDetails() {
             </div>
 
             {caseRecord.status === 'Closed' || !caseRecord.nextHearing || caseRecord.nextHearing === 'None' ? (
-              <p className="text-xs text-[#747A62]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 No pending appearance date scheduled. Click "Schedule Hearing" above to log a new listing date.
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
                 <div className="space-y-0.5">
-                  <span className="text-[#747A62] text-[10px] block font-mono uppercase tracking-wider">Date & Time:</span>
-                  <div className="flex items-center font-semibold text-[#713F42]">
+                  <span className="text-[var(--text-secondary)] text-[10px] block font-mono uppercase tracking-wider">Date & Time:</span>
+                  <div className="flex items-center font-semibold text-[var(--danger)]">
                     <Clock className="w-3.5 h-3.5 mr-1" />
                     <span>{caseRecord.nextHearing} ({caseRecord.nextHearingTime || '10:30 AM'})</span>
                   </div>
                 </div>
 
                 <div className="space-y-0.5">
-                  <span className="text-[#747A62] text-[10px] block font-mono uppercase tracking-wider">Courtroom Venue:</span>
-                  <div className="flex items-center font-medium text-[#252A29]">
-                    <MapPin className="w-3.5 h-3.5 mr-1 text-[#747A62]" />
+                  <span className="text-[var(--text-secondary)] text-[10px] block font-mono uppercase tracking-wider">Courtroom Venue:</span>
+                  <div className="flex items-center font-medium text-[var(--text-primary)]">
+                    <MapPin className="w-3.5 h-3.5 mr-1 text-[var(--text-secondary)]" />
                     <span>{caseRecord.courtRoom || 'Main Bench'}</span>
                   </div>
                 </div>
 
                 <div className="space-y-0.5">
-                  <span className="text-[#747A62] text-[10px] block font-mono uppercase tracking-wider">Purpose:</span>
-                  <span className="font-semibold text-[#A48658] block">
+                  <span className="text-[var(--text-secondary)] text-[10px] block font-mono uppercase tracking-wider">Purpose:</span>
+                  <span className="font-semibold text-[var(--accent)] block">
                     {caseRecord.purpose || 'Oral Arguments'}
                   </span>
                 </div>
@@ -397,15 +397,15 @@ export function CaseDetails() {
           </div>
 
           {/* Hearing History Timeline */}
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-5 space-y-4 shadow-2xs">
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#DEDAD0]">
-              <h3 className="font-editorial text-sm font-bold text-[#252A29] uppercase tracking-wide">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-default)]">
+              <h3 className="font-editorial text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                 Proceedings & Hearing History ({caseRecord.hearings?.length || 0})
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddHearingModal(true)}
-                className="inline-flex items-center text-xs font-semibold text-[#A48658] hover:text-[#252A29]"
+                className="inline-flex items-center text-xs font-semibold text-[var(--accent)] hover:text-[var(--text-primary)]"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" /> Add Entry
               </button>
@@ -416,23 +416,23 @@ export function CaseDetails() {
                 {caseRecord.hearings.map((h, idx) => (
                   <div
                     key={h.id || idx}
-                    className="p-3.5 rounded-[6px] border border-[#DEDAD0] bg-[#F4F2EC]/40 space-y-1.5"
+                    className="p-3.5 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-subtle)]/40 space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
-                        <span className="font-semibold text-xs text-[#252A29]">
+                        <span className="font-semibold text-xs text-[var(--text-primary)]">
                           {h.date}
                         </span>
-                        <span className="text-[11px] text-[#747A62]">at {h.time}</span>
-                        <span className="text-[11px] text-[#747A62]">({h.courtRoom})</span>
+                        <span className="text-[11px] text-[var(--text-secondary)]">at {h.time}</span>
+                        <span className="text-[11px] text-[var(--text-secondary)]">({h.courtRoom})</span>
                       </div>
                       <StatusBadge status={h.status} />
                     </div>
 
-                    <p className="text-xs font-medium text-[#A48658]">{h.purpose}</p>
+                    <p className="text-xs font-medium text-[var(--accent)]">{h.purpose}</p>
 
                     {h.notes && (
-                      <p className="text-xs text-[#252A29]/80 pt-1 border-t border-[#DEDAD0]/70">
+                      <p className="text-xs text-[var(--text-primary)]/80 pt-1 border-t border-[var(--border-default)]/70">
                         {h.notes}
                       </p>
                     )}
@@ -440,25 +440,25 @@ export function CaseDetails() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#747A62]">No hearing history recorded for this matter yet.</p>
+              <p className="text-xs text-[var(--text-secondary)]">No hearing history recorded for this matter yet.</p>
             )}
           </div>
         </div>
 
         {/* Right Column (1 Col): Associated Precedents & Judgments */}
         <div className="space-y-6">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-5 space-y-4 shadow-2xs">
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#DEDAD0]">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-default)]">
               <div className="flex items-center space-x-1.5">
-                <FileText className="w-4 h-4 text-[#A48658]" />
-                <h3 className="font-editorial text-sm font-bold text-[#252A29] uppercase tracking-wide">
+                <FileText className="w-4 h-4 text-[var(--accent)]" />
+                <h3 className="font-editorial text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                   Cited Judgments ({caseRecord.associatedJudgments?.length || 0})
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddJudgmentModal(true)}
-                className="inline-flex items-center text-xs font-semibold text-[#A48658] hover:text-[#252A29]"
+                className="inline-flex items-center text-xs font-semibold text-[var(--accent)] hover:text-[var(--text-primary)]"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" /> Link
               </button>
@@ -470,30 +470,30 @@ export function CaseDetails() {
                   <div
                     key={jud.id}
                     onClick={() => navigate(`/judgments/${jud.id}`)}
-                    className="p-3 rounded-[6px] border border-[#DEDAD0] hover:border-[#A48658] bg-[#F4F2EC]/40 hover:bg-[#FFFFFF] transition-all cursor-pointer space-y-1 shadow-2xs"
+                    className="p-3 rounded-[6px] border border-[var(--border-default)] hover:border-[var(--accent)] bg-[var(--bg-subtle)]/40 hover:bg-[var(--bg-elevated)] transition-all cursor-pointer space-y-1 shadow-2xs"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold text-[#252A29] line-clamp-1">
+                      <p className="text-xs font-semibold text-[var(--text-primary)] line-clamp-1">
                         {jud.title}
                       </p>
-                      <ExternalLink className="w-3 h-3 text-[#747A62] shrink-0 ml-1" />
+                      <ExternalLink className="w-3 h-3 text-[var(--text-secondary)] shrink-0 ml-1" />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#747A62]">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
                       <span>{jud.court}</span>
-                      <span className="font-mono text-[#A48658] font-medium">{jud.citation}</span>
+                      <span className="font-mono text-[var(--accent)] font-medium">{jud.citation}</span>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-5 text-center rounded-[6px] border border-dashed border-[#DEDAD0] text-xs text-[#747A62] space-y-2">
+              <div className="p-5 text-center rounded-[6px] border border-dashed border-[var(--border-default)] text-xs text-[var(--text-secondary)] space-y-2">
                 <p>No judgments linked to this case file yet.</p>
                 <button
                   type="button"
                   onClick={() => setShowAddJudgmentModal(true)}
-                  className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+                  className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 >
-                  <Plus className="w-3 h-3 mr-1 text-[#A48658]" /> Link Precedent Judgment
+                  <Plus className="w-3 h-3 mr-1 text-[var(--accent)]" /> Link Precedent Judgment
                 </button>
               </div>
             )}
@@ -503,14 +503,14 @@ export function CaseDetails() {
 
       {/* Modal: Edit Case Details */}
       {showEditCaseModal && (
-        <div className="fixed inset-0 z-50 bg-[#252A29]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#DEDAD0] pb-2.5">
-              <h3 className="text-sm font-bold text-[#252A29]">Edit Case Docket</h3>
+        <div className="fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2.5">
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">Edit Case Docket</h3>
               <button
                 type="button"
                 onClick={() => setShowEditCaseModal(false)}
-                className="text-[#747A62] hover:text-[#252A29]"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -518,23 +518,23 @@ export function CaseDetails() {
 
             <form onSubmit={handleUpdateCase} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-[#252A29] font-medium mb-1">Case Title *</label>
+                <label className="block text-[var(--text-primary)] font-medium mb-1">Case Title *</label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                  className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">District Court Division</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">District Court Division</label>
                   <select
                     value={editCourt}
                     onChange={(e) => setEditCourt(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   >
                     <option value="Principal District & Sessions Court, Central">Principal District & Sessions Court, Central</option>
                     <option value="District Court Tis Hazari, West">District Court Tis Hazari, West</option>
@@ -547,11 +547,11 @@ export function CaseDetails() {
                 </div>
 
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Matter Status</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Matter Status</label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   >
                     <option value="Active">Active</option>
                     <option value="Pending">Pending</option>
@@ -563,49 +563,49 @@ export function CaseDetails() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Petitioner *</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Petitioner *</label>
                   <input
                     type="text"
                     value={editPetitioner}
                     onChange={(e) => setEditPetitioner(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Respondent *</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Respondent *</label>
                   <input
                     type="text"
                     value={editRespondent}
                     onChange={(e) => setEditRespondent(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[#252A29] font-medium mb-1">Summary / Matter Notes</label>
+                <label className="block text-[var(--text-primary)] font-medium mb-1">Summary / Matter Notes</label>
                 <textarea
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                  className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[#DEDAD0]">
+              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[var(--border-default)]">
                 <button
                   type="button"
                   onClick={() => setShowEditCaseModal(false)}
-                  className="px-3.5 py-1.5 rounded-[6px] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+                  className="px-3.5 py-1.5 rounded-[6px] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] font-medium shadow-2xs"
+                  className="px-4 py-1.5 rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] font-medium shadow-2xs"
                 >
                   Save Changes
                 </button>
@@ -617,14 +617,14 @@ export function CaseDetails() {
 
       {/* Modal: Add Hearing */}
       {showAddHearingModal && (
-        <div className="fixed inset-0 z-50 bg-[#252A29]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#DEDAD0] pb-2.5">
-              <h3 className="text-sm font-bold text-[#252A29]">Schedule / Record Hearing</h3>
+        <div className="fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2.5">
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">Schedule / Record Hearing</h3>
               <button
                 type="button"
                 onClick={() => setShowAddHearingModal(false)}
-                className="text-[#747A62] hover:text-[#252A29]"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -632,73 +632,73 @@ export function CaseDetails() {
 
             <form onSubmit={handleSaveHearing} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-[#252A29] font-medium mb-1">Hearing Date</label>
+                <label className="block text-[var(--text-primary)] font-medium mb-1">Hearing Date</label>
                 <input
                   type="date"
                   value={newHearingDate}
                   onChange={(e) => setNewHearingDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#252A29]"
+                  className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Time</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Time</label>
                   <input
                     type="text"
                     value={newHearingTime}
                     onChange={(e) => setNewHearingTime(e.target.value)}
                     placeholder="10:30 AM"
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#252A29]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Court Room</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Court Room</label>
                   <input
                     type="text"
                     value={newHearingRoom}
                     onChange={(e) => setNewHearingRoom(e.target.value)}
                     placeholder="Hall 4"
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#252A29]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[#252A29] font-medium mb-1">Purpose / Listing Item</label>
+                <label className="block text-[var(--text-primary)] font-medium mb-1">Purpose / Listing Item</label>
                 <input
                   type="text"
                   value={newHearingPurpose}
                   onChange={(e) => setNewHearingPurpose(e.target.value)}
                   placeholder="e.g. Evidence / Arguments / Admission"
                   required
-                  className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#252A29]"
+                  className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div>
-                <label className="block text-[#252A29] font-medium mb-1">Proceedings Notes</label>
+                <label className="block text-[var(--text-primary)] font-medium mb-1">Proceedings Notes</label>
                 <textarea
                   rows={2}
                   value={newHearingNotes}
                   onChange={(e) => setNewHearingNotes(e.target.value)}
                   placeholder="Notes from court or preparation directions..."
-                  className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#252A29]"
+                  className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[#DEDAD0]">
+              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[var(--border-default)]">
                 <button
                   type="button"
                   onClick={() => setShowAddHearingModal(false)}
-                  className="px-3.5 py-1.5 rounded-[6px] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+                  className="px-3.5 py-1.5 rounded-[6px] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] font-medium shadow-2xs"
+                  className="px-4 py-1.5 rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] font-medium shadow-2xs"
                 >
                   Save Hearing
                 </button>
@@ -710,14 +710,14 @@ export function CaseDetails() {
 
       {/* Modal: Add Judgment */}
       {showAddJudgmentModal && (
-        <div className="fixed inset-0 z-50 bg-[#252A29]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#DEDAD0] pb-2.5">
-              <h3 className="text-sm font-bold text-[#252A29]">Link Precedent Judgment</h3>
+        <div className="fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2.5">
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">Link Precedent Judgment</h3>
               <button
                 type="button"
                 onClick={() => setShowAddJudgmentModal(false)}
-                className="text-[#747A62] hover:text-[#252A29]"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -725,23 +725,23 @@ export function CaseDetails() {
 
             <form onSubmit={handleLinkJudgment} className="space-y-3.5 text-xs">
               {availableJudgments.length === 0 ? (
-                <div className="p-4 text-center text-xs text-[#747A62]">
+                <div className="p-4 text-center text-xs text-[var(--text-secondary)]">
                   No judgments available in your library yet.{' '}
-                  <Link to="/judgments/upload" className="text-[#A48658] font-semibold underline">
+                  <Link to="/judgments/upload" className="text-[var(--accent)] font-semibold underline">
                     Upload a judgment first
                   </Link>.
                 </div>
               ) : (
                 <>
                   <div>
-                    <label className="block text-[#252A29] font-medium mb-1">
+                    <label className="block text-[var(--text-primary)] font-medium mb-1">
                       Select Judgment from Library
                     </label>
                     <select
                       value={selectedJudgmentId}
                       onChange={(e) => setSelectedJudgmentId(e.target.value)}
                       required
-                      className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#252A29]"
+                      className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                     >
                       <option value="">-- Choose Judgment --</option>
                       {availableJudgments.map((j) => (
@@ -752,22 +752,22 @@ export function CaseDetails() {
                     </select>
                   </div>
 
-                  <p className="text-[11px] text-[#747A62] leading-relaxed">
+                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
                     Linking associates the judgment summary and ratio decidendi to this case file for courtroom preparation.
                   </p>
 
-                  <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[#DEDAD0]">
+                  <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[var(--border-default)]">
                     <button
                       type="button"
                       onClick={() => setShowAddJudgmentModal(false)}
-                      className="px-3.5 py-1.5 rounded-[6px] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+                      className="px-3.5 py-1.5 rounded-[6px] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={!selectedJudgmentId}
-                      className="px-4 py-1.5 rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] font-medium disabled:opacity-50 shadow-2xs"
+                      className="px-4 py-1.5 rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] font-medium disabled:opacity-50 shadow-2xs"
                     >
                       Link Judgment
                     </button>

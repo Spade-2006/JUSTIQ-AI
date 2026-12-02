@@ -41,12 +41,18 @@ export function AuthProvider({ children }) {
   }, [refreshUser]);
 
   const login = async (email, password) => {
+    try {
+      localStorage.removeItem('justiq_ui_profile');
+    } catch {}
     const loggedInUser = await authApi.login({ email, password });
     setUser(formatUser(loggedInUser));
     return loggedInUser;
   };
 
   const register = async (fullName, email, password) => {
+    try {
+      localStorage.removeItem('justiq_ui_profile');
+    } catch {}
     const newUser = await authApi.register({ fullName, email, password });
     setUser(formatUser(newUser));
     return newUser;
@@ -58,6 +64,9 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.warn('Logout network error:', err);
     } finally {
+      try {
+        localStorage.removeItem('justiq_ui_profile');
+      } catch {}
       setUser(null);
     }
   };

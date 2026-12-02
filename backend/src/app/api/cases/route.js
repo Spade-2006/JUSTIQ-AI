@@ -23,7 +23,7 @@ export async function GET(request)
 {
   try
   {
-    await requireAuth(request);
+    const authUser = await requireAuth(request);
     await connectDB();
 
     const { searchParams } = new URL(request.url);
@@ -39,6 +39,10 @@ export async function GET(request)
     const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit'), 10) || 20));
 
     const filter = {};
+    if (authUser.role === 'Lawyer')
+    {
+      filter.assignedLawyer = authUser.id;
+    }
 
     if (search)
     {

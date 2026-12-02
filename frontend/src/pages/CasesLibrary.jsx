@@ -108,69 +108,69 @@ export function CasesLibrary() {
   return (
     <div className="space-y-6">
       {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4 pb-4 border-b border-[#DEDAD0]">
+      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4 pb-4 border-b border-[var(--border-default)]">
         <div>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#252A29] tracking-tight">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
             Case Docket Matters
           </h2>
-          <p className="text-xs sm:text-sm text-[#747A62] mt-1 font-serif italic">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 font-serif italic">
             Representation briefs, court dockets, cited legal authorities, and listing history.
           </p>
         </div>
 
         <Link
           to="/cases/new"
-          className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-sm transition-all hover:-translate-y-0.5 self-start sm:self-auto"
+          className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] shadow-sm transition-all hover:-translate-y-0.5 self-start sm:self-auto"
         >
-          <Plus className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" />
+          <Plus className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" />
           Add Case File
         </Link>
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-[6px] bg-[#713F42]/10 border border-[#713F42]/30 text-[#713F42] flex items-center space-x-2 text-xs">
-          <AlertCircle className="w-4 h-4 text-[#713F42] shrink-0" />
+        <div className="p-3.5 rounded-[6px] bg-[var(--danger)]/10 border border-[var(--danger)]/30 text-[var(--danger)] flex items-center space-x-2 text-xs">
+          <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" />
           <p className="font-medium">{error}</p>
         </div>
       )}
 
       {loading ? (
-        <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-3 max-w-lg mx-auto my-8 shadow-2xs">
-          <Loader2 className="w-7 h-7 mx-auto animate-spin text-[#A48658]" />
-          <p className="text-xs text-[#747A62]">Loading case files and dockets...</p>
+        <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-12 text-center space-y-3 max-w-lg mx-auto my-8 shadow-2xs">
+          <Loader2 className="w-7 h-7 mx-auto animate-spin text-[var(--accent)]" />
+          <p className="text-xs text-[var(--text-secondary)]">Loading case files and dockets...</p>
         </div>
       ) : cases.length === 0 ? (
-        <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-4 max-w-lg mx-auto my-8 shadow-2xs">
-          <div className="w-14 h-14 mx-auto rounded-[8px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#252A29]">
-            <Inbox className="w-7 h-7 text-[#747A62]" />
+        <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-12 text-center space-y-4 max-w-lg mx-auto my-8 shadow-2xs">
+          <div className="w-14 h-14 mx-auto rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-primary)]">
+            <Inbox className="w-7 h-7 text-[var(--text-secondary)]" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-[#252A29]">No active cases registered</h3>
-            <p className="text-xs text-[#747A62] max-w-sm mx-auto leading-relaxed">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">No active cases registered</h3>
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto leading-relaxed">
               Create a case file to track client matters, party representations, upcoming hearings, and precedent judgments.
             </p>
           </div>
           <Link
             to="/cases/new"
-            className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-sm transition-all"
+            className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] shadow-sm transition-all"
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" />
+            <Plus className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" />
             Register First Case
           </Link>
         </div>
       ) : (
         <>
           {/* Search and Filters Bar */}
-          <div className="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#DEDAD0] space-y-3 shadow-2xs">
+          <div className="bg-[var(--bg-surface)] p-4 rounded-[8px] border border-[var(--border-default)] space-y-3 shadow-2xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="relative lg:col-span-2">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#747A62]" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by title, case number, party, or court..."
-                  className="w-full pl-8.5 pr-3 py-1.5 text-xs bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] placeholder-[#252A29]/45 focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF] transition-all"
+                  className="w-full pl-8.5 pr-3 py-1.5 text-xs bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] placeholder-[var(--text-primary)]/45 focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)] transition-all"
                 />
               </div>
 
@@ -178,7 +178,7 @@ export function CasesLibrary() {
                 <select
                   value={selectedCourt}
                   onChange={(e) => setSelectedCourt(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                  className="w-full px-3 py-1.5 text-xs bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                 >
                   {courtsList.map((c) => (
                     <option key={c} value={c}>
@@ -192,7 +192,7 @@ export function CasesLibrary() {
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                  className="w-full px-3 py-1.5 text-xs bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                 >
                   <option value="All">All Statuses</option>
                   <option value="Active">Active Docket</option>
@@ -202,10 +202,10 @@ export function CasesLibrary() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#DEDAD0] text-xs text-[#747A62]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--border-default)] text-xs text-[var(--text-secondary)]">
               <div className="flex items-center space-x-2 flex-wrap gap-y-1">
                 <span>
-                  Showing <strong className="text-[#252A29] font-mono">{filteredCases.length}</strong> of{' '}
+                  Showing <strong className="text-[var(--text-primary)] font-mono">{filteredCases.length}</strong> of{' '}
                   <span className="font-mono">{cases.length}</span> active cases
                 </span>
 
@@ -214,11 +214,11 @@ export function CasesLibrary() {
                   onClick={() => setBookmarkedOnly(!bookmarkedOnly)}
                   className={`inline-flex items-center px-2 py-0.5 rounded-[4px] text-xs font-medium border transition-colors ${
                     bookmarkedOnly
-                      ? 'bg-[#A48658]/15 text-[#685333] border-[#A48658]/50'
-                      : 'bg-[#F4F2EC] text-[#747A62] border-[#DEDAD0] hover:text-[#252A29]'
+                      ? 'bg-[var(--accent)]/15 text-[var(--accent-text)] border-[var(--accent)]/50'
+                      : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-default)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Bookmark className={`w-3 h-3 mr-1 ${bookmarkedOnly ? 'fill-current text-[#A48658]' : ''}`} />
+                  <Bookmark className={`w-3 h-3 mr-1 ${bookmarkedOnly ? 'fill-current text-[var(--accent)]' : ''}`} />
                   Bookmarked Only
                 </button>
 
@@ -226,7 +226,7 @@ export function CasesLibrary() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center text-xs text-[#A48658] hover:underline ml-1"
+                    className="inline-flex items-center text-xs text-[var(--accent)] hover:underline ml-1"
                   >
                     <RotateCcw className="w-3 h-3 mr-1" /> Reset filters
                   </button>
@@ -236,27 +236,27 @@ export function CasesLibrary() {
               <button
                 type="button"
                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                className="inline-flex items-center text-xs text-[#252A29] hover:text-[#A48658] font-medium py-1 px-2.5 rounded-[4px] hover:bg-[#F4F2EC] transition-colors"
+                className="inline-flex items-center text-xs text-[var(--text-primary)] hover:text-[var(--accent)] font-medium py-1 px-2.5 rounded-[4px] hover:bg-[var(--bg-subtle)] transition-colors"
               >
-                <ArrowUpDown className="w-3.5 h-3.5 mr-1 text-[#747A62]" />
+                <ArrowUpDown className="w-3.5 h-3.5 mr-1 text-[var(--text-secondary)]" />
                 Hearing Date: {sortOrder === 'asc' ? 'Earliest first' : 'Latest first'}
               </button>
             </div>
           </div>
 
           {/* Cases Table */}
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] shadow-2xs overflow-hidden">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] shadow-2xs overflow-hidden">
             {filteredCases.length === 0 ? (
               <div className="p-10 text-center space-y-3">
-                <Briefcase className="w-8 h-8 text-[#747A62] mx-auto opacity-75" />
-                <h3 className="text-sm font-semibold text-[#252A29]">No cases match your filters</h3>
-                <p className="text-xs text-[#747A62]">
+                <Briefcase className="w-8 h-8 text-[var(--text-secondary)] mx-auto opacity-75" />
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">No cases match your filters</h3>
+                <p className="text-xs text-[var(--text-secondary)]">
                   Try modifying your search criteria or resetting filters.
                 </p>
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+                  className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 >
                   Clear filters
                 </button>
@@ -265,7 +265,7 @@ export function CasesLibrary() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#DEDAD0] bg-[#F4F2EC]/75 text-[11px] font-mono uppercase tracking-wider text-[#747A62]">
+                    <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)]/75 text-[11px] font-mono uppercase tracking-wider text-[var(--text-secondary)]">
                       <th className="py-3 px-5 font-medium">Case Title & Docket</th>
                       <th className="py-3 px-5 font-medium">Court</th>
                       <th className="py-3 px-5 font-medium">Parties Involved</th>
@@ -274,36 +274,36 @@ export function CasesLibrary() {
                       <th className="py-3 px-5 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DEDAD0] text-xs">
+                  <tbody className="divide-y divide-[var(--border-default)] text-xs">
                     {filteredCases.map((item) => (
                       <tr
                         key={item.id}
-                        className="hover:bg-[#F4F2EC]/50 transition-colors cursor-pointer group"
+                        className="hover:bg-[var(--bg-subtle)]/50 transition-colors cursor-pointer group"
                         onClick={() => navigate(`/cases/${item.id}`)}
                       >
                         <td className="py-4 px-5">
-                          <p className="font-semibold text-[#252A29] group-hover:text-[#A48658] transition-colors">
+                          <p className="font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                             {item.title}
                           </p>
-                          <p className="font-mono text-[11px] text-[#A48658] mt-0.5">
+                          <p className="font-mono text-[11px] text-[var(--accent)] mt-0.5">
                             {item.caseNumber}
                           </p>
                         </td>
-                        <td className="py-4 px-5 text-[#252A29] font-medium">
+                        <td className="py-4 px-5 text-[var(--text-primary)] font-medium">
                           {item.court}
                         </td>
-                        <td className="py-4 px-5 text-[#252A29]">
+                        <td className="py-4 px-5 text-[var(--text-primary)]">
                           <p className="font-medium">{item.petitioner}</p>
-                          <p className="text-[11px] text-[#747A62] italic">vs. {item.respondent}</p>
+                          <p className="text-[11px] text-[var(--text-secondary)] italic">vs. {item.respondent}</p>
                         </td>
                         <td className="py-4 px-5 whitespace-nowrap">
                           {item.nextHearing && !item.nextHearing.includes('None') ? (
-                            <div className="flex items-center text-xs font-semibold text-[#713F42]">
-                              <Calendar className="w-3.5 h-3.5 mr-1 text-[#713F42]" />
+                            <div className="flex items-center text-xs font-semibold text-[var(--danger)]">
+                              <Calendar className="w-3.5 h-3.5 mr-1 text-[var(--danger)]" />
                               <span>{item.nextHearing}</span>
                             </div>
                           ) : (
-                            <span className="text-[11px] text-[#747A62]">Not Scheduled</span>
+                            <span className="text-[11px] text-[var(--text-secondary)]">Not Scheduled</span>
                           )}
                         </td>
                         <td className="py-4 px-5 whitespace-nowrap">
@@ -315,14 +315,14 @@ export function CasesLibrary() {
                         >
                           <Link
                             to={`/cases/${item.id}`}
-                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-[4px] border border-[#DEDAD0] bg-[#FFFFFF] hover:bg-[#F4F2EC] hover:border-[#A48658] text-[#252A29] transition-all"
+                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] hover:border-[var(--accent)] text-[var(--text-primary)] transition-all"
                           >
-                            Case File <ExternalLink className="w-3 h-3 ml-1 text-[#747A62]" />
+                            Case File <ExternalLink className="w-3 h-3 ml-1 text-[var(--text-secondary)]" />
                           </Link>
                           <button
                             type="button"
                             onClick={(e) => handleDelete(item.id, item.title, e)}
-                            className="inline-flex items-center p-1.5 text-xs text-[#747A62] hover:text-[#713F42] hover:bg-[#713F42]/10 rounded-[4px] transition-colors"
+                            className="inline-flex items-center p-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 rounded-[4px] transition-colors"
                             title="Delete case file"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

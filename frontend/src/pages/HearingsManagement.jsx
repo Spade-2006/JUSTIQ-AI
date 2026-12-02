@@ -103,70 +103,70 @@ export function HearingsManagement() {
   return (
     <div className="space-y-6">
       {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4 pb-4 border-b border-[#DEDAD0]">
+      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4 pb-4 border-b border-[var(--border-default)]">
         <div>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#252A29] tracking-tight">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
             Hearings & Court Listings
           </h2>
-          <p className="text-xs sm:text-sm text-[#747A62] mt-1 font-serif italic">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 font-serif italic">
             Monitor court appearances, daily cause lists, courtroom venues, and proceedings outcomes.
           </p>
         </div>
 
         <Link
           to="/hearings/new"
-          className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-sm transition-all hover:-translate-y-0.5 self-start sm:self-auto"
+          className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] shadow-sm transition-all hover:-translate-y-0.5 self-start sm:self-auto"
         >
-          <Plus className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" />
+          <Plus className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" />
           Schedule Hearing
         </Link>
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-[6px] bg-[#713F42]/10 border border-[#713F42]/30 text-[#713F42] flex items-center space-x-2 text-xs">
-          <AlertCircle className="w-4 h-4 text-[#713F42] shrink-0" />
+        <div className="p-3.5 rounded-[6px] bg-[var(--danger)]/10 border border-[var(--danger)]/30 text-[var(--danger)] flex items-center space-x-2 text-xs">
+          <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" />
           <p className="font-medium">{error}</p>
         </div>
       )}
 
       {loading ? (
-        <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-3 max-w-lg mx-auto my-8 shadow-2xs">
-          <Loader2 className="w-7 h-7 mx-auto animate-spin text-[#A48658]" />
-          <p className="text-xs text-[#747A62]">Loading hearings and court cause lists...</p>
+        <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-12 text-center space-y-3 max-w-lg mx-auto my-8 shadow-2xs">
+          <Loader2 className="w-7 h-7 mx-auto animate-spin text-[var(--accent)]" />
+          <p className="text-xs text-[var(--text-secondary)]">Loading hearings and court cause lists...</p>
         </div>
       ) : hearings.length === 0 ? (
-        <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-12 text-center space-y-4 max-w-lg mx-auto my-8 shadow-2xs">
-          <div className="w-14 h-14 mx-auto rounded-[8px] bg-[#F4F2EC] border border-[#DEDAD0] flex items-center justify-center text-[#252A29]">
-            <Inbox className="w-7 h-7 text-[#747A62]" />
+        <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-12 text-center space-y-4 max-w-lg mx-auto my-8 shadow-2xs">
+          <div className="w-14 h-14 mx-auto rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-primary)]">
+            <Inbox className="w-7 h-7 text-[var(--text-secondary)]" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-[#252A29]">No hearings scheduled</h3>
-            <p className="text-xs text-[#747A62] max-w-sm mx-auto leading-relaxed">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">No hearings scheduled</h3>
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto leading-relaxed">
               No courtroom appearances or proceedings entries are logged in your calendar. Link hearing dates to your registered case matters.
             </p>
           </div>
           <Link
             to="/hearings/new"
-            className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-sm transition-all"
+            className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] shadow-sm transition-all"
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" />
+            <Plus className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" />
             Schedule Your First Hearing
           </Link>
         </div>
       ) : (
         <>
           {/* Calendar Overview Strip */}
-          <div className="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#DEDAD0] space-y-2.5 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-[#747A62]">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#252A29] flex items-center font-semibold">
-                <CalendarIcon className="w-3.5 h-3.5 mr-1.5 text-[#713F42]" />
+          <div className="bg-[var(--bg-surface)] p-4 rounded-[8px] border border-[var(--border-default)] space-y-2.5 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-primary)] flex items-center font-semibold">
+                <CalendarIcon className="w-3.5 h-3.5 mr-1.5 text-[var(--danger)]" />
                 Cause List Date Quick-Select
               </span>
               {activeDateFilter !== 'All' && (
                 <button
                   type="button"
                   onClick={() => setActiveDateFilter('All')}
-                  className="text-[#A48658] hover:underline text-xs font-medium"
+                  className="text-[var(--accent)] hover:underline text-xs font-medium"
                 >
                   Show all dates
                 </button>
@@ -179,8 +179,8 @@ export function HearingsManagement() {
                 onClick={() => setActiveDateFilter('All')}
                 className={`px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap border transition-all ${
                   activeDateFilter === 'All'
-                    ? 'bg-[#252A29] text-[#FFFFFF] border-[#252A29] shadow-2xs'
-                    : 'bg-[#F4F2EC] text-[#252A29] border-[#DEDAD0] hover:bg-[#FFFFFF]'
+                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border-[var(--btn-primary-border)] shadow-2xs'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-default)] hover:bg-[var(--bg-elevated)]'
                 }`}
               >
                 All Dates ({hearings.length})
@@ -196,14 +196,14 @@ export function HearingsManagement() {
                     onClick={() => setActiveDateFilter(d)}
                     className={`px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap border transition-all flex items-center space-x-1.5 ${
                       isSelected
-                        ? 'bg-[#713F42] text-[#FFFFFF] border-[#713F42] shadow-2xs'
-                        : 'bg-[#F4F2EC] text-[#252A29] border-[#DEDAD0] hover:bg-[#FFFFFF]'
+                        ? 'bg-[var(--danger-solid)] text-[#FFFFFF] border-[var(--danger-solid)] shadow-2xs'
+                        : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-default)] hover:bg-[var(--bg-elevated)]'
                     }`}
                   >
                     <span>{d}</span>
                     <span
                       className={`px-1.5 py-0.2 rounded-[3px] text-[10px] font-mono ${
-                        isSelected ? 'bg-white/20 text-[#FFFFFF]' : 'bg-[#DEDAD0] text-[#252A29]'
+                        isSelected ? 'bg-white/20 text-[#FFFFFF]' : 'bg-[var(--border-default)] text-[var(--text-primary)]'
                       }`}
                     >
                       {count}
@@ -215,17 +215,17 @@ export function HearingsManagement() {
           </div>
 
           {/* Search and Filters */}
-          <div className="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#DEDAD0] space-y-3 shadow-2xs">
+          <div className="bg-[var(--bg-surface)] p-4 rounded-[8px] border border-[var(--border-default)] space-y-3 shadow-2xs">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Search */}
               <div className="relative sm:col-span-2">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#747A62]" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by case title, case number, court, or purpose..."
-                  className="w-full pl-8.5 pr-3 py-1.5 text-xs bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] placeholder-[#252A29]/45 focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF] transition-all"
+                  className="w-full pl-8.5 pr-3 py-1.5 text-xs bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] placeholder-[var(--text-primary)]/45 focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)] transition-all"
                 />
               </div>
 
@@ -234,7 +234,7 @@ export function HearingsManagement() {
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF] transition-colors"
+                  className="w-full px-3 py-1.5 text-xs bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)] transition-colors"
                 >
                   <option value="All">All Statuses</option>
                   <option value="Upcoming">Upcoming / Scheduled</option>
@@ -245,17 +245,17 @@ export function HearingsManagement() {
             </div>
 
             {/* Filter Summary & Date Sort */}
-            <div className="flex flex-wrap items-center justify-between pt-2.5 border-t border-[#DEDAD0] text-xs text-[#747A62]">
+            <div className="flex flex-wrap items-center justify-between pt-2.5 border-t border-[var(--border-default)] text-xs text-[var(--text-secondary)]">
               <div className="flex items-center space-x-2">
                 <span>
-                  Showing <strong className="text-[#252A29] font-mono">{filteredHearings.length}</strong> of{' '}
+                  Showing <strong className="text-[var(--text-primary)] font-mono">{filteredHearings.length}</strong> of{' '}
                   <span className="font-mono">{hearings.length}</span> listed hearings
                 </span>
                 {(searchQuery || selectedStatus !== 'All' || activeDateFilter !== 'All') && (
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center text-xs text-[#A48658] hover:underline ml-2"
+                    className="inline-flex items-center text-xs text-[var(--accent)] hover:underline ml-2"
                   >
                     <RotateCcw className="w-3 h-3 mr-1" /> Reset filters
                   </button>
@@ -265,27 +265,27 @@ export function HearingsManagement() {
               <button
                 type="button"
                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                className="inline-flex items-center text-xs text-[#252A29] hover:text-[#A48658] font-medium py-1 px-2.5 rounded-[4px] hover:bg-[#F4F2EC] transition-colors"
+                className="inline-flex items-center text-xs text-[var(--text-primary)] hover:text-[var(--accent)] font-medium py-1 px-2.5 rounded-[4px] hover:bg-[var(--bg-subtle)] transition-colors"
               >
-                <ArrowUpDown className="w-3.5 h-3.5 mr-1 text-[#747A62]" />
+                <ArrowUpDown className="w-3.5 h-3.5 mr-1 text-[var(--text-secondary)]" />
                 Sort: {sortOrder === 'asc' ? 'Earliest first' : 'Latest first'}
               </button>
             </div>
           </div>
 
           {/* Hearings Table */}
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] shadow-2xs overflow-hidden">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] shadow-2xs overflow-hidden">
             {filteredHearings.length === 0 ? (
               <div className="p-10 text-center space-y-3">
-                <CalendarIcon className="w-8 h-8 text-[#747A62] mx-auto opacity-75" />
-                <h3 className="text-sm font-semibold text-[#252A29]">No matching hearings found</h3>
-                <p className="text-xs text-[#747A62] max-w-sm mx-auto">
+                <CalendarIcon className="w-8 h-8 text-[var(--text-secondary)] mx-auto opacity-75" />
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">No matching hearings found</h3>
+                <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto">
                   No records match your filters. Try resetting the search or date filter.
                 </p>
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+                  className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 >
                   Clear filters
                 </button>
@@ -294,7 +294,7 @@ export function HearingsManagement() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#DEDAD0] bg-[#F4F2EC]/75 text-[11px] font-mono uppercase tracking-wider text-[#747A62]">
+                    <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)]/75 text-[11px] font-mono uppercase tracking-wider text-[var(--text-secondary)]">
                       <th className="py-3 px-5 font-medium">Case Title & Docket</th>
                       <th className="py-3 px-5 font-medium">Court & Venue</th>
                       <th className="py-3 px-5 font-medium whitespace-nowrap">Hearing Date & Time</th>
@@ -303,42 +303,42 @@ export function HearingsManagement() {
                       <th className="py-3 px-5 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DEDAD0] text-xs">
+                  <tbody className="divide-y divide-[var(--border-default)] text-xs">
                     {filteredHearings.map((item) => (
                       <tr
                         key={item.id}
-                        className="hover:bg-[#F4F2EC]/50 transition-colors cursor-pointer group"
+                        className="hover:bg-[var(--bg-subtle)]/50 transition-colors cursor-pointer group"
                         onClick={() => navigate(`/hearings/${item.id}`)}
                       >
                         <td className="py-4 px-5">
-                          <p className="font-semibold text-[#252A29] group-hover:text-[#A48658] transition-colors">
+                          <p className="font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                             {item.caseTitle}
                           </p>
-                          <p className="font-mono text-[11px] text-[#A48658] mt-0.5">
+                          <p className="font-mono text-[11px] text-[var(--accent)] mt-0.5">
                             {item.caseNumber}
                           </p>
                         </td>
-                        <td className="py-4 px-5 text-[#252A29]">
-                          <p className="font-medium text-[#252A29]">{item.court}</p>
-                          <p className="text-[11px] text-[#747A62] flex items-center mt-0.5">
-                            <MapPin className="w-3 h-3 mr-1 text-[#747A62]" />
+                        <td className="py-4 px-5 text-[var(--text-primary)]">
+                          <p className="font-medium text-[var(--text-primary)]">{item.court}</p>
+                          <p className="text-[11px] text-[var(--text-secondary)] flex items-center mt-0.5">
+                            <MapPin className="w-3 h-3 mr-1 text-[var(--text-secondary)]" />
                             {item.courtRoom}
                           </p>
                         </td>
-                        <td className="py-4 px-5 whitespace-nowrap text-[#252A29]">
-                          <div className="flex items-center font-semibold text-[#713F42]">
-                            <CalendarIcon className="w-3.5 h-3.5 mr-1 text-[#713F42]" />
+                        <td className="py-4 px-5 whitespace-nowrap text-[var(--text-primary)]">
+                          <div className="flex items-center font-semibold text-[var(--danger)]">
+                            <CalendarIcon className="w-3.5 h-3.5 mr-1 text-[var(--danger)]" />
                             <span>{item.date}</span>
                           </div>
-                          <div className="flex items-center text-[11px] text-[#747A62] mt-0.5">
+                          <div className="flex items-center text-[11px] text-[var(--text-secondary)] mt-0.5">
                             <Clock className="w-3 h-3 mr-1" />
                             <span>{item.time}</span>
                           </div>
                         </td>
-                        <td className="py-4 px-5 text-[#252A29]">
-                          <p className="font-medium text-[#252A29] line-clamp-1">{item.purpose}</p>
+                        <td className="py-4 px-5 text-[var(--text-primary)]">
+                          <p className="font-medium text-[var(--text-primary)] line-clamp-1">{item.purpose}</p>
                           {item.notes && (
-                            <p className="text-[11px] text-[#747A62] line-clamp-1 mt-0.5">
+                            <p className="text-[11px] text-[var(--text-secondary)] line-clamp-1 mt-0.5">
                               {item.notes}
                             </p>
                           )}
@@ -352,14 +352,14 @@ export function HearingsManagement() {
                         >
                           <Link
                             to={`/hearings/${item.id}`}
-                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-[4px] border border-[#DEDAD0] bg-[#FFFFFF] hover:bg-[#F4F2EC] hover:border-[#A48658] text-[#252A29] transition-all"
+                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] hover:border-[var(--accent)] text-[var(--text-primary)] transition-all"
                           >
                             Details <ChevronRight className="w-3 h-3 ml-0.5" />
                           </Link>
                           <button
                             type="button"
                             onClick={(e) => handleDelete(item.id, item.caseTitle, item.date, e)}
-                            className="inline-flex items-center p-1.5 text-xs text-[#747A62] hover:text-[#713F42] hover:bg-[#713F42]/10 rounded-[4px] transition-colors"
+                            className="inline-flex items-center p-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 rounded-[4px] transition-colors"
                             title="Delete hearing listing"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

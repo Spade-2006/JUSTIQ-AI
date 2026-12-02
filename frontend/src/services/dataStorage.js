@@ -462,10 +462,10 @@ export async function fetchDashboardMetrics()
 
     return {
       stats: {
-        totalJudgments: summary.totalJudgments || 0,
-        activeCases: summary.activeCases || 0,
-        upcomingHearings: summary.upcomingHearings || 0,
-        completedSummaries: summary.completedSummaries || summary.totalJudgments || 0,
+        totalJudgments: summary.totalJudgments ?? 0,
+        activeCases: summary.activeCases ?? 0,
+        upcomingHearings: summary.upcomingHearings ?? 0,
+        completedSummaries: summary.completedSummaries ?? 0,
       },
       recentJudgments,
       upcomingHearingsList: upcomingSchedule,

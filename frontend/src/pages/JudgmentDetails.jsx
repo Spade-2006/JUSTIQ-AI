@@ -108,24 +108,24 @@ export function JudgmentDetails() {
 
   if (isLoading) {
     return (
-      <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
-        <Loader2 className="w-8 h-8 text-[#A48658] mx-auto animate-spin" />
-        <p className="text-xs text-[#747A62] font-serif italic">Loading judgment and judicial analysis...</p>
+      <div className="max-w-md mx-auto my-12 p-8 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[8px] text-center space-y-3 shadow-xs">
+        <Loader2 className="w-8 h-8 text-[var(--accent)] mx-auto animate-spin" />
+        <p className="text-xs text-[var(--text-secondary)] font-serif italic">Loading judgment and judicial analysis...</p>
       </div>
     );
   }
 
   if (!judgment) {
     return (
-      <div className="max-w-md mx-auto my-12 p-8 bg-[#FFFFFF] border border-[#DEDAD0] rounded-[8px] text-center space-y-3 shadow-xs">
-        <AlertCircle className="w-8 h-8 mx-auto text-[#713F42]" />
-        <h2 className="text-base font-semibold text-[#252A29]">Record Not Found</h2>
-        <p className="text-xs text-[#747A62]">
+      <div className="max-w-md mx-auto my-12 p-8 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[8px] text-center space-y-3 shadow-xs">
+        <AlertCircle className="w-8 h-8 mx-auto text-[var(--danger)]" />
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">Record Not Found</h2>
+        <p className="text-xs text-[var(--text-secondary)]">
           This judgment does not exist in your workspace or has been removed.
         </p>
         <Link
           to="/judgments"
-          className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837]"
+          className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]"
         >
           <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Return to Archive
         </Link>
@@ -341,10 +341,10 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#DEDAD0]">
+      <div className="flex items-center justify-between pb-3 border-b border-[var(--border-default)]">
         <Link
           to="/judgments"
-          className="inline-flex items-center text-xs font-medium text-[#747A62] hover:text-[#252A29] transition-colors"
+          className="inline-flex items-center text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back to Archive
         </Link>
@@ -355,10 +355,10 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
             <button
               type="button"
               onClick={() => setShowPdfModal(true)}
-              className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[#A48658]/10 text-[#685333] border border-[#A48658]/40 hover:bg-[#A48658]/20 transition-colors"
+              className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[var(--accent)]/10 text-[var(--accent-text)] border border-[var(--accent)]/40 hover:bg-[var(--accent)]/20 transition-colors"
               title="Preview actual uploaded PDF"
             >
-              <Eye className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" /> Preview PDF
+              <Eye className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" /> Preview PDF
             </button>
           )}
 
@@ -372,9 +372,9 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               setEditStatus(judgment.status);
               setShowEditModal(true);
             }}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[#FFFFFF] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC] transition-colors"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
           >
-            <Edit2 className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" /> Edit Record
+            <Edit2 className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" /> Edit Record
           </button>
 
           <button
@@ -382,26 +382,26 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
             onClick={handleToggleBookmark}
             className={`inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors ${
               isSaved
-                ? 'bg-[#A48658]/15 text-[#685333] border-[#A48658]/50 font-semibold'
-                : 'bg-[#FFFFFF] text-[#252A29] border-[#DEDAD0] hover:bg-[#F4F2EC]'
+                ? 'bg-[var(--accent)]/15 text-[var(--accent-text)] border-[var(--accent)]/50 font-semibold'
+                : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <Bookmark className={`w-3.5 h-3.5 mr-1.5 ${isSaved ? 'fill-current text-[#A48658]' : ''}`} />
+            <Bookmark className={`w-3.5 h-3.5 mr-1.5 ${isSaved ? 'fill-current text-[var(--accent)]' : ''}`} />
             {isSaved ? 'Bookmarked' : 'Save'}
           </button>
 
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[#FFFFFF] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC] transition-colors"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
           >
             {copyFeedback ? (
               <>
-                <Check className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" /> Link Copied
+                <Check className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" /> Link Copied
               </>
             ) : (
               <>
-                <Share2 className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" /> Share
+                <Share2 className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" /> Share
               </>
             )}
           </button>
@@ -409,26 +409,26 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
           <button
             type="button"
             onClick={handleDownloadLegalBrief}
-            className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-2xs transition-all"
+            className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] shadow-2xs transition-all"
           >
-            <Download className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" /> Download Legal Brief
+            <Download className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" /> Download Legal Brief
           </button>
 
           <button
             type="button"
             onClick={handleReprocess}
             disabled={isReprocessing}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border border-[#DEDAD0] bg-[#FFFFFF] text-[#252A29] hover:bg-[#F4F2EC]"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
             title="Refresh AI Extraction"
           >
-            <RotateCcw className={`w-3.5 h-3.5 mr-1 text-[#747A62] ${isReprocessing ? 'animate-spin' : ''}`} />
+            <RotateCcw className={`w-3.5 h-3.5 mr-1 text-[var(--text-secondary)] ${isReprocessing ? 'animate-spin' : ''}`} />
             {isReprocessing ? 'Refreshing...' : 'Re-analyze'}
           </button>
 
           <button
             type="button"
             onClick={handleDelete}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border border-[#713F42]/30 text-[#713F42] bg-[#713F42]/10 hover:bg-[#713F42]/20"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-[6px] border border-[var(--danger)]/30 text-[var(--danger)] bg-[var(--danger)]/10 hover:bg-[var(--danger)]/20"
             title="Delete this record"
           >
             <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete
@@ -437,66 +437,66 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
       </div>
 
       {/* Demo Mode Banner */}
-      <div className="p-3 bg-[#A48658]/10 rounded-[6px] border border-[#A48658]/35 flex items-start space-x-2.5 text-xs text-[#685333]">
-        <Info className="w-4 h-4 text-[#A48658] shrink-0 mt-0.5" />
+      <div className="p-3 bg-[var(--accent)]/10 rounded-[6px] border border-[var(--accent)]/35 flex items-start space-x-2.5 text-xs text-[var(--accent-text)]">
+        <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
         <div className="space-y-0.5">
-          <p className="font-semibold text-[#252A29]">
+          <p className="font-semibold text-[var(--text-primary)]">
             DEMO MODE · Automated Legal Synthesis
           </p>
-          <p className="text-[11px] text-[#747A62] leading-relaxed">
+          <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
             The brief below is rendered using structured mock extraction. Cross-check against the official certified transcript before filing in court.
           </p>
         </div>
       </div>
 
       {/* Metadata Overview Card */}
-      <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-6 space-y-4 shadow-2xs">
+      <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-6 space-y-4 shadow-2xs">
         <div className="space-y-1.5">
           <div className="flex items-center space-x-2.5 flex-wrap gap-y-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-[4px] bg-[#F4F2EC] text-[#A48658] border border-[#DEDAD0]">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-[4px] bg-[var(--bg-subtle)] text-[var(--accent)] border border-[var(--border-default)]">
               {judgment.citation}
             </span>
             <StatusBadge status={judgment.status} />
-            <span className="text-xs text-[#747A62]">
+            <span className="text-xs text-[var(--text-secondary)]">
               Pronounced: {judgment.judgmentDate}
             </span>
           </div>
 
-          <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#252A29] tracking-tight pt-1">
+          <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight pt-1">
             {judgment.title}
           </h1>
 
-          <p className="text-xs text-[#252A29] flex items-center pt-0.5 font-medium">
-            <Scale className="w-3.5 h-3.5 mr-1.5 text-[#747A62] shrink-0" />
+          <p className="text-xs text-[var(--text-primary)] flex items-center pt-0.5 font-medium">
+            <Scale className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)] shrink-0" />
             {judgment.court}
           </p>
         </div>
 
         {/* Detailed Metadata Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4 border-t border-[#DEDAD0] text-xs">
-          <div className="p-3 bg-[#F4F2EC]/60 rounded-[6px] border border-[#DEDAD0]">
-            <span className="text-[#747A62] block text-[11px] uppercase tracking-wider font-semibold">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4 border-t border-[var(--border-default)] text-xs">
+          <div className="p-3 bg-[var(--bg-subtle)]/60 rounded-[6px] border border-[var(--border-default)]">
+            <span className="text-[var(--text-secondary)] block text-[11px] uppercase tracking-wider font-semibold">
               Bench Composition
             </span>
-            <span className="font-semibold text-[#252A29] mt-0.5 block">
+            <span className="font-semibold text-[var(--text-primary)] mt-0.5 block">
               {judgment.bench || 'Division / Single Bench'}
             </span>
           </div>
 
-          <div className="p-3 bg-[#F4F2EC]/60 rounded-[6px] border border-[#DEDAD0]">
-            <span className="text-[#747A62] block text-[11px] uppercase tracking-wider font-semibold">
+          <div className="p-3 bg-[var(--bg-subtle)]/60 rounded-[6px] border border-[var(--border-default)]">
+            <span className="text-[var(--text-secondary)] block text-[11px] uppercase tracking-wider font-semibold">
               Petitioner / Appellant
             </span>
-            <span className="font-semibold text-[#252A29] mt-0.5 block">
+            <span className="font-semibold text-[var(--text-primary)] mt-0.5 block">
               {judgment.parties?.petitioner || 'Not Specified'}
             </span>
           </div>
 
-          <div className="p-3 bg-[#F4F2EC]/60 rounded-[6px] border border-[#DEDAD0]">
-            <span className="text-[#747A62] block text-[11px] uppercase tracking-wider font-semibold">
+          <div className="p-3 bg-[var(--bg-subtle)]/60 rounded-[6px] border border-[var(--border-default)]">
+            <span className="text-[var(--text-secondary)] block text-[11px] uppercase tracking-wider font-semibold">
               Respondent / Opponent
             </span>
-            <span className="font-semibold text-[#252A29] mt-0.5 block">
+            <span className="font-semibold text-[var(--text-primary)] mt-0.5 block">
               {judgment.parties?.respondent || 'Not Specified'}
             </span>
           </div>
@@ -507,19 +507,19 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column (2 Cols): Comprehensive Tabs Navigation */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] shadow-2xs overflow-hidden">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] shadow-2xs overflow-hidden">
             {/* Nav Tabs */}
-            <div className="flex border-b border-[#DEDAD0] bg-[#F4F2EC]/60 text-xs font-medium overflow-x-auto">
+            <div className="flex border-b border-[var(--border-default)] bg-[var(--bg-subtle)]/60 text-xs font-medium overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab('summary')}
                 className={`px-4 py-3 border-b-2 transition-all whitespace-nowrap flex items-center ${
                   activeTab === 'summary'
-                    ? 'border-[#A48658] text-[#252A29] bg-[#FFFFFF] font-semibold'
-                    : 'border-transparent text-[#747A62] hover:text-[#252A29]'
+                    ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-surface)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" />
+                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" />
                 Summary
               </button>
 
@@ -528,11 +528,11 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 onClick={() => setActiveTab('facts')}
                 className={`px-4 py-3 border-b-2 transition-all whitespace-nowrap flex items-center ${
                   activeTab === 'facts'
-                    ? 'border-[#A48658] text-[#252A29] bg-[#FFFFFF] font-semibold'
-                    : 'border-transparent text-[#747A62] hover:text-[#252A29]'
+                    ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-surface)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" />
+                <FileText className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" />
                 Facts
               </button>
 
@@ -541,11 +541,11 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 onClick={() => setActiveTab('issues')}
                 className={`px-4 py-3 border-b-2 transition-all whitespace-nowrap flex items-center ${
                   activeTab === 'issues'
-                    ? 'border-[#A48658] text-[#252A29] bg-[#FFFFFF] font-semibold'
-                    : 'border-transparent text-[#747A62] hover:text-[#252A29]'
+                    ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-surface)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <HelpCircle className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" />
+                <HelpCircle className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" />
                 Legal Issues
               </button>
 
@@ -554,11 +554,11 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 onClick={() => setActiveTab('arguments')}
                 className={`px-4 py-3 border-b-2 transition-all whitespace-nowrap flex items-center ${
                   activeTab === 'arguments'
-                    ? 'border-[#A48658] text-[#252A29] bg-[#FFFFFF] font-semibold'
-                    : 'border-transparent text-[#747A62] hover:text-[#252A29]'
+                    ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-surface)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Scale className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" />
+                <Scale className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" />
                 Arguments
               </button>
 
@@ -567,11 +567,11 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 onClick={() => setActiveTab('reasoning')}
                 className={`px-4 py-3 border-b-2 transition-all whitespace-nowrap flex items-center ${
                   activeTab === 'reasoning'
-                    ? 'border-[#A48658] text-[#252A29] bg-[#FFFFFF] font-semibold'
-                    : 'border-transparent text-[#747A62] hover:text-[#252A29]'
+                    ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-surface)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Gavel className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" />
+                <Gavel className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" />
                 Reasoning & Ratio
               </button>
 
@@ -580,11 +580,11 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 onClick={() => setActiveTab('principles')}
                 className={`px-4 py-3 border-b-2 transition-all whitespace-nowrap flex items-center ${
                   activeTab === 'principles'
-                    ? 'border-[#A48658] text-[#252A29] bg-[#FFFFFF] font-semibold'
-                    : 'border-transparent text-[#747A62] hover:text-[#252A29]'
+                    ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-surface)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <ScrollText className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" />
+                <ScrollText className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" />
                 Principles
               </button>
 
@@ -593,11 +593,11 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 onClick={() => setActiveTab('authorities')}
                 className={`px-4 py-3 border-b-2 transition-all whitespace-nowrap flex items-center ${
                   activeTab === 'authorities'
-                    ? 'border-[#A48658] text-[#252A29] bg-[#FFFFFF] font-semibold'
-                    : 'border-transparent text-[#747A62] hover:text-[#252A29]'
+                    ? 'border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-surface)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <BookOpen className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" />
+                <BookOpen className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" />
                 Authorities
               </button>
             </div>
@@ -607,14 +607,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               {/* 1. EXECUTIVE SUMMARY */}
               {activeTab === 'summary' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DEDAD0]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                       Executive Brief
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyText(judgment.summary || '', 'summary')}
-                      className="inline-flex items-center text-xs text-[#A48658] hover:underline"
+                      className="inline-flex items-center text-xs text-[var(--accent)] hover:underline"
                     >
                       {copiedSection === 'summary' ? (
                         <>
@@ -628,16 +628,16 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                     </button>
                   </div>
 
-                  <div className="text-xs sm:text-sm text-[#252A29] leading-relaxed font-serif space-y-3">
+                  <div className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed font-serif space-y-3">
                     <p className="text-justify">{judgment.summary}</p>
                   </div>
 
                   {/* Operative Order Quick Box */}
-                  <div className="mt-4 p-4 rounded-[6px] bg-[#F4F2EC]/70 border border-[#DEDAD0] space-y-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A48658] block">
+                  <div className="mt-4 p-4 rounded-[6px] bg-[var(--bg-subtle)]/70 border border-[var(--border-default)] space-y-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)] block">
                       Operative Order / Final Judgment
                     </span>
-                    <p className="text-xs text-[#252A29] font-medium leading-relaxed">
+                    <p className="text-xs text-[var(--text-primary)] font-medium leading-relaxed">
                       {finalJudgment}
                     </p>
                   </div>
@@ -647,14 +647,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               {/* 2. FACTS OF THE CASE */}
               {activeTab === 'facts' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DEDAD0]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                       Facts of the Case ({facts.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyText(facts.join('\n\n'), 'facts')}
-                      className="inline-flex items-center text-xs text-[#A48658] hover:underline"
+                      className="inline-flex items-center text-xs text-[var(--accent)] hover:underline"
                     >
                       {copiedSection === 'facts' ? (
                         <>
@@ -672,9 +672,9 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                     {facts.map((fact, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-[6px] bg-[#F4F2EC]/60 border border-[#DEDAD0] text-xs text-[#252A29] flex items-start space-x-3"
+                        className="p-3 rounded-[6px] bg-[var(--bg-subtle)]/60 border border-[var(--border-default)] text-xs text-[var(--text-primary)] flex items-start space-x-3"
                       >
-                        <span className="w-5 h-5 rounded-full bg-[#252A29] text-[#FFFFFF] flex items-center justify-center text-[10px] font-semibold shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] flex items-center justify-center text-[10px] font-semibold shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <p className="leading-relaxed">{fact}</p>
@@ -687,14 +687,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               {/* 3. LEGAL ISSUES */}
               {activeTab === 'issues' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DEDAD0]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                       Substantive Legal Issues Framed ({legalIssues.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyText(legalIssues.join('\n\n'), 'issues')}
-                      className="inline-flex items-center text-xs text-[#A48658] hover:underline"
+                      className="inline-flex items-center text-xs text-[var(--accent)] hover:underline"
                     >
                       {copiedSection === 'issues' ? (
                         <>
@@ -712,9 +712,9 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                     {legalIssues.map((issue, idx) => (
                       <div
                         key={idx}
-                        className="p-3.5 rounded-[6px] bg-[#F4F2EC]/60 border border-[#DEDAD0] text-xs text-[#252A29] space-y-1"
+                        className="p-3.5 rounded-[6px] bg-[var(--bg-subtle)]/60 border border-[var(--border-default)] text-xs text-[var(--text-primary)] space-y-1"
                       >
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-[#A48658] font-bold">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--accent)] font-bold">
                           Issue {idx + 1}
                         </span>
                         <p className="font-semibold leading-relaxed">{issue}</p>
@@ -727,8 +727,8 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               {/* 4. ARGUMENTS */}
               {activeTab === 'arguments' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DEDAD0]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                       Arguments from Both Parties
                     </span>
                     <button
@@ -739,7 +739,7 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                           'arguments'
                         )
                       }
-                      className="inline-flex items-center text-xs text-[#A48658] hover:underline"
+                      className="inline-flex items-center text-xs text-[var(--accent)] hover:underline"
                     >
                       {copiedSection === 'arguments' ? (
                         <>
@@ -755,14 +755,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Petitioner Contentions */}
-                    <div className="p-4 rounded-[6px] bg-[#F4F2EC]/60 border border-[#DEDAD0] space-y-3">
-                      <span className="text-xs font-bold text-[#252A29] uppercase tracking-wide block pb-1 border-b border-[#DEDAD0]">
+                    <div className="p-4 rounded-[6px] bg-[var(--bg-subtle)]/60 border border-[var(--border-default)] space-y-3">
+                      <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wide block pb-1 border-b border-[var(--border-default)]">
                         Petitioner / Appellant Submissions
                       </span>
-                      <ul className="space-y-2.5 text-xs text-[#252A29]">
+                      <ul className="space-y-2.5 text-xs text-[var(--text-primary)]">
                         {argumentsData.petitioner.map((arg, i) => (
                           <li key={i} className="flex items-start space-x-2">
-                            <span className="text-[#A48658] font-bold">•</span>
+                            <span className="text-[var(--accent)] font-bold">•</span>
                             <span className="leading-relaxed">{arg}</span>
                           </li>
                         ))}
@@ -770,14 +770,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                     </div>
 
                     {/* Respondent Contentions */}
-                    <div className="p-4 rounded-[6px] bg-[#F4F2EC]/60 border border-[#DEDAD0] space-y-3">
-                      <span className="text-xs font-bold text-[#252A29] uppercase tracking-wide block pb-1 border-b border-[#DEDAD0]">
+                    <div className="p-4 rounded-[6px] bg-[var(--bg-subtle)]/60 border border-[var(--border-default)] space-y-3">
+                      <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wide block pb-1 border-b border-[var(--border-default)]">
                         Respondent / Opponent Submissions
                       </span>
-                      <ul className="space-y-2.5 text-xs text-[#252A29]">
+                      <ul className="space-y-2.5 text-xs text-[var(--text-primary)]">
                         {argumentsData.respondent.map((arg, i) => (
                           <li key={i} className="flex items-start space-x-2">
-                            <span className="text-[#713F42] font-bold">•</span>
+                            <span className="text-[var(--danger)] font-bold">•</span>
                             <span className="leading-relaxed">{arg}</span>
                           </li>
                         ))}
@@ -790,8 +790,8 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               {/* 5. REASONING & RATIO DECIDENDI */}
               {activeTab === 'reasoning' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DEDAD0]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                       Judicial Reasoning & Ratio Decidendi
                     </span>
                     <button
@@ -802,7 +802,7 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                           'reasoning'
                         )
                       }
-                      className="inline-flex items-center text-xs text-[#A48658] hover:underline"
+                      className="inline-flex items-center text-xs text-[var(--accent)] hover:underline"
                     >
                       {copiedSection === 'reasoning' ? (
                         <>
@@ -817,27 +817,27 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                   </div>
 
                   {/* Ratio Decidendi Highlight Box */}
-                  <div className="p-4 rounded-[6px] bg-[#A48658]/10 border border-[#A48658]/40 space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#A48658] flex items-center">
+                  <div className="p-4 rounded-[6px] bg-[var(--accent)]/10 border border-[var(--accent)]/40 space-y-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] flex items-center">
                       <Gavel className="w-3.5 h-3.5 mr-1" />
                       Ratio Decidendi (Binding Legal Principle)
                     </span>
-                    <p className="text-xs sm:text-sm font-semibold text-[#252A29] leading-relaxed">
+                    <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] leading-relaxed">
                       "{ratioDecidendi}"
                     </p>
                   </div>
 
                   {/* Court's Reasoning Points */}
                   <div className="space-y-3 pt-2">
-                    <span className="text-xs font-semibold text-[#252A29] uppercase tracking-wide block">
+                    <span className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wide block">
                       Steps of Legal Reasoning:
                     </span>
                     {courtsReasoning.map((step, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-[6px] bg-[#F4F2EC]/60 border border-[#DEDAD0] text-xs text-[#252A29] flex items-start space-x-3"
+                        className="p-3 rounded-[6px] bg-[var(--bg-subtle)]/60 border border-[var(--border-default)] text-xs text-[var(--text-primary)] flex items-start space-x-3"
                       >
-                        <span className="w-5 h-5 rounded-[4px] bg-[#252A29] text-[#FFFFFF] flex items-center justify-center text-[10px] font-semibold shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-[4px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] flex items-center justify-center text-[10px] font-semibold shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <p className="leading-relaxed">{step}</p>
@@ -850,14 +850,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               {/* 6. IMPORTANT LEGAL PRINCIPLES */}
               {activeTab === 'principles' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DEDAD0]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                       Established Principles & Jurisprudence ({keyPrinciples.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyText(keyPrinciples.join('\n'), 'principles')}
-                      className="inline-flex items-center text-xs text-[#A48658] hover:underline"
+                      className="inline-flex items-center text-xs text-[var(--accent)] hover:underline"
                     >
                       {copiedSection === 'principles' ? (
                         <>
@@ -875,9 +875,9 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                     {keyPrinciples.map((point, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start text-xs text-[#252A29] bg-[#F4F2EC]/60 p-3 rounded-[6px] border border-[#DEDAD0] hover:border-[#A48658]/40 transition-colors"
+                        className="flex items-start text-xs text-[var(--text-primary)] bg-[var(--bg-subtle)]/60 p-3 rounded-[6px] border border-[var(--border-default)] hover:border-[var(--accent)]/40 transition-colors"
                       >
-                        <span className="w-5 h-5 rounded-[4px] bg-[#252A29] text-[#FFFFFF] flex items-center justify-center text-[10px] font-semibold shrink-0 mr-3 mt-0.5">
+                        <span className="w-5 h-5 rounded-[4px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] flex items-center justify-center text-[10px] font-semibold shrink-0 mr-3 mt-0.5">
                           {idx + 1}
                         </span>
                         <span className="leading-relaxed">{point}</span>
@@ -890,8 +890,8 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
               {/* 7. CITED PRECEDENTS & STATUTES */}
               {activeTab === 'authorities' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DEDAD0]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#747A62]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                       Precedents & Statutory Provisions
                     </span>
                     <button
@@ -902,7 +902,7 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                           'authorities'
                         )
                       }
-                      className="inline-flex items-center text-xs text-[#A48658] hover:underline"
+                      className="inline-flex items-center text-xs text-[var(--accent)] hover:underline"
                     >
                       {copiedSection === 'authorities' ? (
                         <>
@@ -918,34 +918,34 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
 
                   {/* Cited Precedents */}
                   <div className="space-y-2.5">
-                    <span className="text-xs font-semibold text-[#252A29] uppercase tracking-wide block">
+                    <span className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wide block">
                       Cited Judgments ({citationsList.length}):
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {citationsList.map((cite, idx) => (
                         <div
                           key={idx}
-                          className="p-3 rounded-[6px] bg-[#F4F2EC]/60 border border-[#DEDAD0] text-xs flex items-center justify-between"
+                          className="p-3 rounded-[6px] bg-[var(--bg-subtle)]/60 border border-[var(--border-default)] text-xs flex items-center justify-between"
                         >
-                          <span className="text-[#A48658] font-semibold">{cite}</span>
-                          <ExternalLink className="w-3.5 h-3.5 text-[#747A62]" />
+                          <span className="text-[var(--accent)] font-semibold">{cite}</span>
+                          <ExternalLink className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                         </div>
                       ))}
                     </div>
                   </div>
 
                   {/* Relevant Statutes */}
-                  <div className="space-y-2.5 pt-3 border-t border-[#DEDAD0]">
-                    <span className="text-xs font-semibold text-[#252A29] uppercase tracking-wide block">
+                  <div className="space-y-2.5 pt-3 border-t border-[var(--border-default)]">
+                    <span className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wide block">
                       Relevant Statutes & Provisions ({statutesList.length}):
                     </span>
                     <div className="space-y-2">
                       {statutesList.map((statute, idx) => (
                         <div
                           key={idx}
-                          className="p-3 rounded-[6px] bg-[#F4F2EC]/60 border border-[#DEDAD0] text-xs text-[#252A29] font-medium flex items-center space-x-2"
+                          className="p-3 rounded-[6px] bg-[var(--bg-subtle)]/60 border border-[var(--border-default)] text-xs text-[var(--text-primary)] font-medium flex items-center space-x-2"
                         >
-                          <BookMarked className="w-3.5 h-3.5 text-[#A48658] shrink-0" />
+                          <BookMarked className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
                           <span>{statute}</span>
                         </div>
                       ))}
@@ -959,20 +959,20 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
 
         {/* Right Column (1 Col): Document Preview & Export Quick Panel */}
         <div className="space-y-6">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] p-5 space-y-4 shadow-2xs">
-            <div className="flex items-center space-x-2 pb-2 border-b border-[#DEDAD0]">
-              <FileText className="w-4 h-4 text-[#A48658]" />
-              <h3 className="font-editorial text-sm font-bold text-[#252A29] uppercase tracking-wide">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center space-x-2 pb-2 border-b border-[var(--border-default)]">
+              <FileText className="w-4 h-4 text-[var(--accent)]" />
+              <h3 className="font-editorial text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                 Document File & Actions
               </h3>
             </div>
 
-            <div className="p-4 bg-[#F4F2EC]/70 rounded-[6px] border border-[#DEDAD0] text-center space-y-2">
-              <FileText className="w-8 h-8 text-[#A48658] mx-auto" />
-              <p className="text-xs font-semibold text-[#252A29] break-all">
+            <div className="p-4 bg-[var(--bg-subtle)]/70 rounded-[6px] border border-[var(--border-default)] text-center space-y-2">
+              <FileText className="w-8 h-8 text-[var(--accent)] mx-auto" />
+              <p className="text-xs font-semibold text-[var(--text-primary)] break-all">
                 {judgment.fileName || 'judgment_copy.pdf'}
               </p>
-              <p className="text-xs text-[#747A62]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 {judgment.fileSize || '1.8 MB'} · PDF Document
               </p>
 
@@ -982,20 +982,20 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                     <button
                       type="button"
                       onClick={() => setShowPdfModal(true)}
-                      className="w-full inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold rounded-[6px] bg-[#A48658]/15 text-[#685333] border border-[#A48658]/40 hover:bg-[#A48658]/25 transition-all"
+                      className="w-full inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold rounded-[6px] bg-[var(--accent)]/15 text-[var(--accent-text)] border border-[var(--accent)]/40 hover:bg-[var(--accent)]/25 transition-all"
                     >
-                      <Eye className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" /> Preview Stored PDF
+                      <Eye className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" /> Preview Stored PDF
                     </button>
                     <button
                       type="button"
                       onClick={handleDownloadOriginalPdf}
-                      className="w-full inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[#FFFFFF] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC] transition-all"
+                      className="w-full inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-all"
                     >
-                      <Download className="w-3.5 h-3.5 mr-1.5 text-[#747A62]" /> Download Original PDF
+                      <Download className="w-3.5 h-3.5 mr-1.5 text-[var(--text-secondary)]" /> Download Original PDF
                     </button>
                   </>
                 ) : (
-                  <p className="text-[11px] text-[#747A62] italic py-1">
+                  <p className="text-[11px] text-[var(--text-secondary)] italic py-1">
                     Original document file not found in local IndexedDB store.
                   </p>
                 )}
@@ -1003,19 +1003,19 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 <button
                   type="button"
                   onClick={handleDownloadLegalBrief}
-                  className="w-full inline-flex items-center justify-center px-3 py-2 text-xs font-semibold rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] shadow-2xs transition-all"
+                  className="w-full inline-flex items-center justify-center px-3 py-2 text-xs font-semibold rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] shadow-2xs transition-all"
                 >
-                  <Download className="w-3.5 h-3.5 mr-1.5 text-[#A48658]" /> Download Full Legal Brief (.txt)
+                  <Download className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" /> Download Full Legal Brief (.txt)
                 </button>
               </div>
             </div>
 
-            <div className="text-xs text-[#747A62] space-y-2 pt-2 border-t border-[#DEDAD0]">
-              <div className="flex items-center space-x-1.5 text-[#747A62]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#747A62]" />
+            <div className="text-xs text-[var(--text-secondary)] space-y-2 pt-2 border-t border-[var(--border-default)]">
+              <div className="flex items-center space-x-1.5 text-[var(--text-secondary)]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                 <span>Court certified transcript on record</span>
               </div>
-              <p className="text-[11px] text-[#747A62]/80 leading-relaxed">
+              <p className="text-[11px] text-[var(--text-secondary)]/80 leading-relaxed">
                 Synthesis sections can be copied directly to clipboard for pleadings, research notes, and case strategy briefs.
               </p>
             </div>
@@ -1024,14 +1024,14 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
       </div>
       {/* Modal: Edit Judgment Metadata */}
       {showEditModal && (
-        <div className="fixed inset-0 z-50 bg-[#252A29]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#DEDAD0] pb-2.5">
-              <h3 className="text-sm font-bold text-[#252A29]">Edit Judgment Record</h3>
+        <div className="fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2.5">
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">Edit Judgment Record</h3>
               <button
                 type="button"
                 onClick={() => setShowEditModal(false)}
-                className="text-[#747A62] hover:text-[#252A29]"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1039,46 +1039,46 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
 
             <form onSubmit={handleSaveMetadata} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-[#252A29] font-medium mb-1">Case Cause Title *</label>
+                <label className="block text-[var(--text-primary)] font-medium mb-1">Case Cause Title *</label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                  className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Suit / Case No. or Citation</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Suit / Case No. or Citation</label>
                   <input
                     type="text"
                     value={editCitation}
                     onChange={(e) => setEditCitation(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Bench Composition</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Bench Composition</label>
                   <input
                     type="text"
                     value={editBench}
                     onChange={(e) => setEditBench(e.target.value)}
                     placeholder="e.g. Presiding District Judge"
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">District Court Division</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">District Court Division</label>
                   <select
                     value={editCourt}
                     onChange={(e) => setEditCourt(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   >
                     <option value="Principal District & Sessions Court, Central">Principal District & Sessions Court, Central</option>
                     <option value="District Court Tis Hazari, West">District Court Tis Hazari, West</option>
@@ -1091,11 +1091,11 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 </div>
 
                 <div>
-                  <label className="block text-[#252A29] font-medium mb-1">Analysis Status</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">Analysis Status</label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F4F2EC] border border-[#DEDAD0] rounded-[6px] text-[#252A29] focus:outline-none focus:border-[#A48658] focus:bg-[#FFFFFF]"
+                    className="w-full px-3 py-2 bg-[var(--bg-subtle)] border border-[var(--border-default)] rounded-[6px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-input-focus)]"
                   >
                     <option value="Completed">Completed</option>
                     <option value="Processing">Processing</option>
@@ -1104,17 +1104,17 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 </div>
               </div>
 
-              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[#DEDAD0]">
+              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-[var(--border-default)]">
                 <button
                   type="button"
                   onClick={() => setShowEditModal(false)}
-                  className="px-3.5 py-1.5 rounded-[6px] border border-[#DEDAD0] text-[#252A29] hover:bg-[#F4F2EC]"
+                  className="px-3.5 py-1.5 rounded-[6px] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-[6px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837] font-medium shadow-2xs"
+                  className="px-4 py-1.5 rounded-[6px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] font-medium shadow-2xs"
                 >
                   Save Changes
                 </button>
@@ -1126,15 +1126,15 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
 
       {/* Modal: PDF Viewer Preview */}
       {showPdfModal && pdfBlobUrl && (
-        <div className="fixed inset-0 z-50 bg-[#252A29]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#DEDAD0] max-w-4xl w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#DEDAD0] bg-[#F4F2EC]/80">
+        <div className="fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+          <div className="bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-default)] max-w-4xl w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border-default)] bg-[var(--bg-subtle)]/80">
               <div className="flex items-center space-x-2 min-w-0">
-                <FileText className="w-4 h-4 text-[#A48658] shrink-0" />
-                <span className="text-xs font-semibold text-[#252A29] truncate">
+                <FileText className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
                   {pdfRecord?.fileName || judgment.fileName || 'Judgment_Document.pdf'}
                 </span>
-                <span className="text-[10px] text-[#747A62] bg-[#FFFFFF] px-2 py-0.5 rounded border border-[#DEDAD0] shrink-0">
+                <span className="text-[10px] text-[var(--text-secondary)] bg-[var(--bg-surface)] px-2 py-0.5 rounded border border-[var(--border-default)] shrink-0">
                   IndexedDB Stored
                 </span>
               </div>
@@ -1142,21 +1142,21 @@ Generated via JUSTIQ AI Chambers Ingestion Pipeline.
                 <button
                   type="button"
                   onClick={handleDownloadOriginalPdf}
-                  className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-[4px] bg-[#252A29] text-[#FFFFFF] hover:bg-[#323837]"
+                  className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-[4px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]"
                 >
-                  <Download className="w-3 h-3 mr-1 text-[#A48658]" /> Download
+                  <Download className="w-3 h-3 mr-1 text-[var(--accent)]" /> Download
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowPdfModal(false)}
-                  className="p-1 rounded text-[#747A62] hover:text-[#252A29] hover:bg-[#DEDAD0]/50"
+                  className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-default)]/50"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 w-full bg-[#323837]">
+            <div className="flex-1 w-full bg-[var(--bg-sidebar-active)]">
               <iframe
                 src={pdfBlobUrl}
                 title="Judgment Document PDF Viewer"

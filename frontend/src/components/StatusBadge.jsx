@@ -1,19 +1,19 @@
 import React from 'react';
 
 const STATUS_MAP = {
-  completed: { style: 'bg-[#747A62]/10 text-[#474c3b] border-[#747A62]/35', dot: 'bg-[#747A62]' },
-  success: { style: 'bg-[#747A62]/10 text-[#474c3b] border-[#747A62]/35', dot: 'bg-[#747A62]' },
-  processing: { style: 'bg-[#A48658]/12 text-[#685333] border-[#A48658]/35', dot: 'bg-[#A48658] animate-pulse' },
-  pending: { style: 'bg-[#A48658]/12 text-[#685333] border-[#A48658]/35', dot: 'bg-[#A48658] animate-pulse' },
-  failed: { style: 'bg-[#713F42]/10 text-[#713F42] border-[#713F42]/35', dot: 'bg-[#713F42]' },
-  cancelled: { style: 'bg-[#713F42]/10 text-[#713F42] border-[#713F42]/35', dot: 'bg-[#713F42]' },
-  upcoming: { style: 'bg-[#252A29]/8 text-[#252A29] border-[#252A29]/25', dot: 'bg-[#252A29]' },
-  scheduled: { style: 'bg-[#252A29]/8 text-[#252A29] border-[#252A29]/25', dot: 'bg-[#252A29]' },
-  active: { style: 'bg-[#252A29]/8 text-[#252A29] border-[#252A29]/25', dot: 'bg-[#252A29]' },
-  adjourned: { style: 'bg-[#713F42]/12 text-[#713F42] border-[#713F42]/35', dot: 'bg-[#713F42]' },
-  rescheduled: { style: 'bg-[#713F42]/12 text-[#713F42] border-[#713F42]/35', dot: 'bg-[#713F42]' },
+  completed: { style: 'bg-[var(--success-bg)] text-[var(--success-text)] border-[var(--success-border)]', dot: 'bg-[var(--success-dot)]' },
+  success: { style: 'bg-[var(--success-bg)] text-[var(--success-text)] border-[var(--success-border)]', dot: 'bg-[var(--success-dot)]' },
+  processing: { style: 'bg-[var(--accent)]/12 text-[var(--accent-text)] border-[var(--accent)]/35', dot: 'bg-[var(--accent)] animate-pulse' },
+  pending: { style: 'bg-[var(--accent)]/12 text-[var(--accent-text)] border-[var(--accent)]/35', dot: 'bg-[var(--accent)] animate-pulse' },
+  failed: { style: 'bg-[var(--danger)]/10 text-[var(--danger)] border-[var(--danger)]/35', dot: 'bg-[var(--danger)]' },
+  cancelled: { style: 'bg-[var(--danger)]/10 text-[var(--danger)] border-[var(--danger)]/35', dot: 'bg-[var(--danger)]' },
+  upcoming: { style: 'bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)] border-[var(--badge-neutral-border)]', dot: 'bg-[var(--badge-neutral-text)]' },
+  scheduled: { style: 'bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)] border-[var(--badge-neutral-border)]', dot: 'bg-[var(--badge-neutral-text)]' },
+  active: { style: 'bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-text)] border-[var(--badge-neutral-border)]', dot: 'bg-[var(--badge-neutral-text)]' },
+  adjourned: { style: 'bg-[var(--danger)]/12 text-[var(--danger)] border-[var(--danger)]/35', dot: 'bg-[var(--danger)]' },
+  rescheduled: { style: 'bg-[var(--danger)]/12 text-[var(--danger)] border-[var(--danger)]/35', dot: 'bg-[var(--danger)]' },
 };
-const DEFAULT_STYLE = { style: 'bg-[#F4F2EC] text-[#252A29] border-[#DEDAD0]', dot: 'bg-[#747A62]' };
+const DEFAULT_STYLE = { style: 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-default)]', dot: 'bg-[var(--text-secondary)]' };
 
 export function StatusBadge({ status }) {
   const { style, dot } = STATUS_MAP[(status || '').toLowerCase()] || DEFAULT_STYLE;

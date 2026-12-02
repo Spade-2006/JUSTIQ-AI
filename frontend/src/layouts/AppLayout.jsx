@@ -21,7 +21,7 @@ export function AppLayout() {
   const currentTitle = pageTitleMap[location.pathname] || 'JUSTIQ Workspace';
 
   return (
-    <div className="min-h-screen bg-[#F4F2EC] flex text-[#252A29]">
+    <div className="min-h-screen bg-[var(--bg-main)] flex text-[var(--text-primary)] transition-colors duration-200">
       {/* Refined Sidebar */}
       <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
